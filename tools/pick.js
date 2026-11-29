@@ -20,9 +20,10 @@ function choose(filter, n, score) {
 }
 const base = x => ({ sfen: x.sfen, first: x.first, desc: `局面：先手は${NAME[x.t]}（玉${sqT(x.ksq)}）。` });
 const tsumeNote = x => `後手が${hw(x.fn)}と指してきました。次に${hw(x.threat)}で詰む、詰めろです！`;
+const isType = (s, dt) => s.t === dt && !(dt === 'king' && s.n.includes('同'));
 function typed(dt, prompt, hintHead) {
   return x => {
-    const ok = x.surv.filter(s => s.t === dt);
+    const ok = x.surv.filter(s => isType(s, dt));
     return { ...base(x), firstNote: tsumeNote(x), steps: [{ kind: 'defend', defType: dt, move: ok[0].k, prompt,
       hint: `${hintHead}例えば${hw(ok[0].n)}で受かります。`, after: '詰めろを受けました！ これで後手はすぐには詰ませられません。' }] };
   };
@@ -32,7 +33,7 @@ res.toru = choose(x => !x.check && x.surv.some(s => s.t === 'capture'), 4, x => 
   .map(typed('capture', '攻めてきた駒を取って、詰めろを受けよう。', '詰めろの元になっている駒を取れないか探そう。'));
 res.utsu = choose(x => !x.check && x.surv.some(s => s.t === 'drop'), 4, x => x.surv.length)
   .map(typed('drop', '持ち駒を打って、詰めろを受けよう。', '相手が詰ます駒を打つ場所や、玉の逃げ道に駒を足そう。'));
-res.nige = choose(x => !x.check && x.surv.some(s => s.t === 'king'), 3, x => x.surv.length)
+res.nige = choose(x => !x.check && x.surv.some(s => isType(s, 'king')), 3, x => x.surv.length)
   .map(typed('king', '玉を逃がして、詰めろを受けよう。', '玉を1マス動かして、詰まない場所を探そう。'));
 res.any = choose(x => !x.check && x.surv.length <= 3, 3, x => x.surv.length).map(x => ({ ...base(x), firstNote: tsumeNote(x),
   steps: [{ kind: 'defend', move: x.surv[0].k, prompt: '後手の詰めろを防ぐ手を指そう。',

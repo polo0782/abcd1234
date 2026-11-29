@@ -12,7 +12,7 @@ const T = {
 const ATK = '59K 69G 49G 79S 39S 67P 57P 47P';
 const PCS = ['+R', '+R', '+B', '+P', 'P', 'S', 'G', 'N', 'L'];
 const HANDS = ['G', 'S', 'GS', 'GG', 'SN', 'GN', 'GP', 'SP', 'R', 'B', 'RG', 'BS', 'NP'];
-const DHANDS = ['', 'P', 'G', 'S', 'GP', 'SP', 'PP', 'GS'];
+const DHANDS = ['P', 'G', 'S', 'GP', 'SP', 'PP', 'GS', 'GG', 'SS'];
 let seed = +process.argv[2] || 1;
 const rnd = n => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed % n; };
 function sample(t) {
@@ -58,7 +58,7 @@ function rot(sfen) {
           const replies = D.legalMoves(q, 0);
           const surv = replies.filter(m => !D.mateIn1(D.after(q, m, 0), 1));
           if (!surv.length) continue; // 受けなし
-          if (check ? (surv.length > 2 || replies.length < 3) : (surv.length > 6)) continue;
+          if (check ? (surv.length > 2 || replies.length < 3) : (surv.length > 10)) continue;
           const th = check ? null : D.mateIn1(q, 1);
           out.push({ sfen, first: D.moveKey(g), fn: D.notate(pos, g, 1, null), check, threat: th && D.notate(q, th, 1, g.to), nrep: replies.length,
             surv: surv.map(m => ({ k: D.moveKey(m), n: D.notate(q, m, 0, g.to), t: kind(q, m) })), ksq: D.kingSq(q, 0).join('') });
