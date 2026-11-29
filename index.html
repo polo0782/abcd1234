@@ -57,6 +57,12 @@ button { font: inherit; color: inherit; }
 .nav button:hover { background: var(--surface-2); }
 .nav button[aria-current="true"] { background: var(--accent-soft); color: var(--accent); font-weight: 700; }
 .nav .ruby { font-size: 11px; color: var(--muted); font-weight: 400; display: block; line-height: 1.2; }
+.lv { display: inline-block; font-size: 10px; font-weight: 700; line-height: 1.6; padding: 0 5px; border-radius: 3px; margin-left: 6px; vertical-align: 2px; border: 1px solid currentColor; letter-spacing: .04em; }
+.lv1 { color: var(--ok); }
+.lv2 { color: var(--accent); }
+.lv3 { color: var(--ng); }
+.lvline { margin: 6px 0 0; display: flex; align-items: center; gap: 4px; font-size: 12px; color: var(--muted); }
+.lvline .lv { margin-left: 0; }
 .nav .chk { font-size: 11px; color: var(--ok); border: 1px solid currentColor; border-radius: 3px; padding: 0 4px; line-height: 1.5; flex: none; }
 
 /* board column */
@@ -314,7 +320,8 @@ const LESSONS = [
           }
         ]
       }
-    ]
+    ],
+    "level": 1
   },
   {
     "id": "tsugifu",
@@ -403,7 +410,8 @@ const LESSONS = [
           }
         ]
       }
-    ]
+    ],
+    "level": 2
   },
   {
     "id": "tataki",
@@ -497,7 +505,8 @@ const LESSONS = [
           }
         ]
       }
-    ]
+    ],
+    "level": 2
   },
   {
     "id": "keito",
@@ -567,7 +576,8 @@ const LESSONS = [
           }
         ]
       }
-    ]
+    ],
+    "level": 1
   },
   {
     "id": "ginbasami",
@@ -631,7 +641,8 @@ const LESSONS = [
           }
         ]
       }
-    ]
+    ],
+    "level": 2
   },
   {
     "id": "wariuchi",
@@ -709,7 +720,8 @@ const LESSONS = [
           }
         ]
       }
-    ]
+    ],
+    "level": 1
   },
   {
     "id": "juji",
@@ -779,7 +791,8 @@ const LESSONS = [
           }
         ]
       }
-    ]
+    ],
+    "level": 1
   },
   {
     "id": "fundoshi",
@@ -856,7 +869,8 @@ const LESSONS = [
           }
         ]
       }
-    ]
+    ],
+    "level": 1
   },
   {
     "id": "dengaku",
@@ -937,7 +951,8 @@ const LESSONS = [
           }
         ]
       }
-    ]
+    ],
+    "level": 1
   },
   {
     "id": "pin",
@@ -999,7 +1014,8 @@ const LESSONS = [
           }
         ]
       }
-    ]
+    ],
+    "level": 2
   },
   {
     "id": "chidori",
@@ -1044,7 +1060,8 @@ const LESSONS = [
           }
         ]
       }
-    ]
+    ],
+    "level": 1
   },
   {
     "id": "bougin",
@@ -1146,7 +1163,8 @@ const LESSONS = [
           }
         ]
       }
-    ]
+    ],
+    "level": 1
   },
   {
     "id": "shikenbisha",
@@ -1243,7 +1261,8 @@ const LESSONS = [
           }
         ]
       }
-    ]
+    ],
+    "level": 1
   },
   {
     "id": "nakabisha",
@@ -1356,7 +1375,8 @@ const LESSONS = [
           }
         ]
       }
-    ]
+    ],
+    "level": 1
   },
   {
     "id": "ishida",
@@ -1461,7 +1481,248 @@ const LESSONS = [
           }
         ]
       }
-    ]
+    ],
+    "level": 2
+  },
+  {
+    "id": "kakoi",
+    "cat": "戦法",
+    "title": "囲うか、囲わないか",
+    "yomi": "かこうかかこわないか",
+    "intro": [
+      "玉を囲うのは大切ですが、いつでも囲えばよいわけではありません。局面によって、囲うより先にやるべきことがあります。",
+      "判断の基本は3つ。①相手が攻めてこない間に囲う　②攻められたら、囲いより先に受ける　③相手が悪い手を指したら、囲いより先にとがめる。"
+    ],
+    "outro": "「囲うのは、相手が攻めてこない今のうち」。攻められたら受けを優先し、相手の悪手はすぐにとがめる。藤井システムのように、あえて囲わずに攻める作戦もあります。",
+    "problems": [
+      {
+        "sfen": "ln1gkgsnl/1r1s3b1/p1pppp1pp/6p2/1p7/2PP5/PPB1PPPPP/3R5/LNSGKGSNL b - 1",
+        "desc": "局面：四間飛車に組んだところ。後手はまだ攻めてきていません。",
+        "steps": [
+          {
+            "move": [
+              "5948",
+              "3938"
+            ],
+            "prompt": "相手は攻めてきていません。今やるべきことは？",
+            "hint": "玉を4八へ移動して、囲いを始めます（▲3八銀でもOK）。",
+            "after": "攻められる前に囲うのが基本です。「玉の囲いは早めに」。",
+            "wrong": {
+              "6665": "まだ攻めるには早い局面です。今は相手が攻めてこないうちに玉を囲おう。",
+              "7675": "まだ攻めるには早い局面です。今は相手が攻めてこないうちに玉を囲おう。"
+            }
+          }
+        ]
+      },
+      {
+        "sfen": "lnsgkgsnl/1r5b1/p1pppp1pp/6p2/1p7/2PP5/PP2PPPPP/1B1R1K3/LNSG1GSNL b - 1",
+        "first": "8586",
+        "firstNote": "後手が△8六歩と仕掛けてきました。",
+        "desc": "局面：囲いの途中（玉4八）で、角はまだ8八にいます。後手が8筋から攻めてきました。",
+        "steps": [
+          {
+            "move": "8786",
+            "prompt": "囲いを続ける？ それとも？",
+            "hint": "8七の歩で8六の歩を取ります。放っておくと△8七歩成で角を取られます。",
+            "after": "攻められたら、囲いより先に受けます。",
+            "reply": "8286",
+            "note": "後手は△同飛と取りました。",
+            "wrong": {
+              "3938": "囲いを続けると、△8七歩成で角を取られてしまいます。攻められたら、まず受けよう。",
+              "4838": "囲いを続けると、△8七歩成で角を取られてしまいます。攻められたら、まず受けよう。",
+              "8877": "▲7七角は△8七歩成と取られてしまいます。まずは歩で取ろう。"
+            }
+          },
+          {
+            "move": "P*87",
+            "prompt": "飛車を追い返そう。",
+            "hint": "8七に歩を打ちます。",
+            "after": "飛車を追い返しました。これで安心して囲いの続きができます。",
+            "reply": "8682",
+            "note": "後手は飛車を8二に引きました。"
+          }
+        ]
+      },
+      {
+        "sfen": "ln1gkgsnl/1r1s3b1/p1pppp1pp/6p2/1p7/2PP5/PPB1PPPPP/3R5/LNSGKGSNL b - 1",
+        "first": "8586",
+        "firstNote": "後手が△8六歩と仕掛けてきました。",
+        "desc": "局面：四間飛車に組んだところ（角は7七）。後手が8筋から仕掛けてきました。",
+        "steps": [
+          {
+            "move": "8786",
+            "prompt": "どう応じる？",
+            "hint": "8七の歩で取ります。7七の角が8六に利いているので、飛車で取り返されても大丈夫です。",
+            "after": "",
+            "reply": "8286",
+            "note": "後手は△同飛と取ってきました。でもこれは無理な手です。",
+            "wrong": {
+              "5948": "囲うのは後回し。まず△8六歩に対応しよう。"
+            }
+          },
+          {
+            "move": "7786",
+            "prompt": "囲いより先に、やるべきことがあります。",
+            "hint": "7七の角で8六の飛車を取ります。",
+            "after": "飛車をただで取りました！ 相手の悪い手をとがめるチャンスは、囲いより優先しよう。",
+            "wrong": {
+              "5948": "囲っている場合ではありません！ 飛車がただで取れます。",
+              "P*87": "▲8七歩も手堅いですが、ここは飛車をただで取れます。"
+            }
+          }
+        ]
+      }
+    ],
+    "level": 2
+  },
+  {
+    "id": "fujii",
+    "cat": "戦法",
+    "title": "藤井システム（簡略版）",
+    "yomi": "ふじいしすてむ",
+    "intro": [
+      "藤井システムは、四間飛車で玉を囲わずに（居玉のまま）、相手が穴熊に囲い終わる前に端と桂で攻めかかる戦法です。藤井猛九段が考案しました。",
+      "※このレッスンは、藤井システムの「狙い」を体験するための簡略版です。手順は実戦の定跡どおりではありません。正確な定跡は専門の本や棋譜で学んでください。"
+    ],
+    "outro": "藤井システムの考え方は「相手が囲いに手をかけている間に、こちらは囲いを省略して攻めの手を進める」こと。▲4六歩・▲3六歩・▲3七桂・端歩で攻めの形を作り、▲2五桂と▲1四歩で穴熊の端を破ります。",
+    "problems": [
+      {
+        "sfen": "lnsgkgsnl/1r5b1/ppppppppp/9/9/9/PPPPPPPPP/1B5R1/LNSGKGSNL b - 1",
+        "desc": "平手の初期配置から。後手は居飛車穴熊（玉を1一に入れる囲い）を目指してきます。",
+        "steps": [
+          {
+            "move": "7776",
+            "prompt": "まずは角道を開けよう。",
+            "hint": "7七の歩を7六へ。",
+            "after": "",
+            "reply": "3334",
+            "note": ""
+          },
+          {
+            "move": "6766",
+            "prompt": "角道を止めよう。",
+            "hint": "6七の歩を6六へ。",
+            "after": "",
+            "reply": "8384",
+            "note": ""
+          },
+          {
+            "move": "2868",
+            "prompt": "飛車を6筋に振ろう（四間飛車）。",
+            "hint": "2八の飛車を6八へ。",
+            "after": "",
+            "reply": "8485",
+            "note": ""
+          },
+          {
+            "move": "8877",
+            "prompt": "角を上がって8筋を守ろう。",
+            "hint": "8八の角を7七へ。",
+            "after": "",
+            "reply": "7162",
+            "note": ""
+          },
+          {
+            "move": "3938",
+            "prompt": "右の銀を上がろう。玉はまだ動かしません。",
+            "hint": "3九の銀を3八へ。",
+            "after": "玉は5九のまま（居玉）。囲いを後回しにして、攻めの準備を急ぎます。",
+            "reply": "5142",
+            "note": "後手は玉を囲いに向かいます。",
+            "wrong": {
+              "5948": "普通の四間飛車なら囲うところですが、藤井システムは居玉のまま攻めの準備を急ぎます。▲3八銀と上がろう。"
+            }
+          },
+          {
+            "move": "4746",
+            "prompt": "4筋の歩を伸ばそう。",
+            "hint": "4七の歩を4六へ。",
+            "after": "",
+            "reply": "4232",
+            "note": ""
+          },
+          {
+            "move": "3736",
+            "prompt": "3筋の歩も伸ばそう。",
+            "hint": "3七の歩を3六へ。",
+            "after": "桂が跳ねる場所（3七）を空けました。",
+            "reply": "2233",
+            "note": "後手は角を3三に上がりました。玉を2二から穴熊に入れる準備です。"
+          },
+          {
+            "move": "2937",
+            "prompt": "桂を跳ねよう。",
+            "hint": "2九の桂を3七へ。",
+            "after": "攻めの桂が準備できました。",
+            "reply": "3222",
+            "note": "後手は玉を2二へ。"
+          },
+          {
+            "move": "1716",
+            "prompt": "端歩を突こう。",
+            "hint": "1七の歩を1六へ。",
+            "after": "",
+            "reply": "1112",
+            "note": "後手は香を上がりました。穴熊に囲うつもりです。"
+          },
+          {
+            "move": "1615",
+            "prompt": "端歩をさらに伸ばそう。",
+            "hint": "1六の歩を1五へ。",
+            "after": "穴熊の端（1筋）を狙います。",
+            "reply": "2211",
+            "note": "後手は玉を1一に入れました。"
+          },
+          {
+            "move": "3725",
+            "prompt": "桂を跳ねて、穴熊に迫ろう。",
+            "hint": "3七の桂を2五へ。",
+            "after": "2五の桂は3三の角と1三の地点を狙っています。",
+            "reply": "3344",
+            "note": "後手は角を4四へ逃げました。穴熊はまだ完成していません。"
+          },
+          {
+            "move": "1514",
+            "prompt": "いよいよ端攻め！ 端歩を突き捨てよう。",
+            "hint": "1五の歩を1四へ。",
+            "after": "",
+            "reply": "1314",
+            "note": "後手は△同歩と取りました。"
+          },
+          {
+            "move": "1914",
+            "prompt": "香で取り返そう。",
+            "hint": "1九の香で1四の歩を取ります。",
+            "after": "香が1筋を突き進みます。",
+            "reply": "P*13",
+            "note": "後手は△1三歩と打って受けました。"
+          },
+          {
+            "move": "2513+",
+            "prompt": "桂で1三の歩を取って、成ろう。",
+            "hint": "2五の桂で1三の歩を取り、成ります。",
+            "after": "",
+            "reply": "1213",
+            "note": "後手は△同香と取りました。",
+            "wrong": {
+              "2513": "成って成桂にしよう。"
+            }
+          },
+          {
+            "move": "1413+",
+            "prompt": "香で取り返して、穴熊の端を破ろう。",
+            "hint": "1四の香で1三の香を取り、成ります。",
+            "after": "穴熊の玉のすぐそばに成香ができました。居玉のまま、相手より先に攻めが届いています。",
+            "reply": null,
+            "note": null,
+            "wrong": {
+              "1413": "成って成香にしよう。"
+            }
+          }
+        ]
+      }
+    ],
+    "level": 3
   },
   {
     "id": "sokofu",
@@ -1510,7 +1771,8 @@ const LESSONS = [
           }
         ]
       }
-    ]
+    ],
+    "level": 1
   },
   {
     "id": "kinzoko",
@@ -1556,7 +1818,8 @@ const LESSONS = [
           }
         ]
       }
-    ]
+    ],
+    "level": 1
   },
   {
     "id": "bougin-uke",
@@ -1773,7 +2036,8 @@ const LESSONS = [
           }
         ]
       }
-    ]
+    ],
+    "level": 1
   },
   {
     "id": "aigoma",
@@ -1828,7 +2092,8 @@ const LESSONS = [
           }
         ]
       }
-    ]
+    ],
+    "level": 1
   },
   {
     "id": "tsumero1",
@@ -1908,7 +2173,8 @@ const LESSONS = [
           }
         ]
       }
-    ]
+    ],
+    "level": 2
   },
   {
     "id": "tsumero2",
@@ -2031,7 +2297,8 @@ const LESSONS = [
           }
         ]
       }
-    ]
+    ],
+    "level": 2
   },
   {
     "id": "shibari",
@@ -2115,7 +2382,8 @@ const LESSONS = [
           }
         ]
       }
-    ]
+    ],
+    "level": 2
   },
   {
     "id": "haragin",
@@ -2217,7 +2485,8 @@ const LESSONS = [
           }
         ]
       }
-    ]
+    ],
+    "level": 2
   },
   {
     "id": "hashifu",
@@ -2275,7 +2544,8 @@ const LESSONS = [
           }
         ]
       }
-    ]
+    ],
+    "level": 2
   },
   {
     "id": "tsumero-uke",
@@ -2348,7 +2618,8 @@ const LESSONS = [
           }
         ]
       }
-    ]
+    ],
+    "level": 2
   },
   {
     "id": "uke-toru",
@@ -2425,7 +2696,8 @@ const LESSONS = [
           }
         ]
       }
-    ]
+    ],
+    "level": 2
   },
   {
     "id": "uke-utsu",
@@ -2502,7 +2774,8 @@ const LESSONS = [
           }
         ]
       }
-    ]
+    ],
+    "level": 2
   },
   {
     "id": "hayanige",
@@ -2563,7 +2836,8 @@ const LESSONS = [
           }
         ]
       }
-    ]
+    ],
+    "level": 2
   },
   {
     "id": "shinogi",
@@ -2666,7 +2940,8 @@ const LESSONS = [
           }
         ]
       }
-    ]
+    ],
+    "level": 3
   }
 ];
 
@@ -3034,12 +3309,14 @@ function pieceHTML(p, extra = '') {
   const cls = ['pc', p.o === 1 ? 'g' : '', p.pr ? 'pro' : '', extra].filter(Boolean).join(' ');
   return `<span class="${cls}"><span>${glyph}</span></span>`;
 }
+const LV_NAME = ['', '初級', '中級', '上級'];
+const lvBadge = l => l.level ? `<span class="lv lv${l.level}">${LV_NAME[l.level]}</span>` : '';
 function renderNav() {
   const cats = [...new Set(LESSONS.map(l => l.cat))];
   $('nav').innerHTML = cats.map(c => `
     <section><h3>${c}</h3><ul>${LESSONS.map((l, i) => l.cat !== c ? '' : `
       <li><button data-li="${i}" aria-current="${i === S.li}">
-        <span>${l.title}<span class="ruby">${l.yomi}</span></span>
+        <span>${l.title}${lvBadge(l)}<span class="ruby">${l.yomi}</span></span>
         ${(() => { const d = doneCount(i), n = l.problems.length; return d === 0 ? '' : `<span class="chk">${d === n ? '済' : `${d}/${n}`}</span>`; })()}
       </button></li>`).join('')}</ul></section>`).join('');
 }
@@ -3099,13 +3376,14 @@ function render() {
 function renderNote() {
   const l = L(), p = P(), n = p.steps.length, np = l.problems.length;
   const dots = p.steps.map((_, i) => `<i class="${i < S.si ? 'on' : i === S.si && !S.done ? 'cur' : ''}"></i>`).join('');
-  const prompt = S.done ? '問題クリア！ 次の問題に進むか、左右反転してもう一度解いてみよう。' : p.steps[S.si].prompt;
+  const prompt = S.done ? (canFlip(l.problems[S.pi]) && !S.flip ? '問題クリア！ 次の問題に進むか、左右反転してもう一度解いてみよう。' : '問題クリア！ 次の問題に進もう。') : p.steps[S.si].prompt;
   const nextLabel = S.pi + 1 < np ? '次の問題 →' : S.li + 1 < LESSONS.length ? '次のレッスン →' : '';
   const tabs = l.problems.map((_, i) => `<button class="pbtn ${i === S.pi ? 'cur' : ''} ${isDone(S.li, i) ? 'done' : ''}" data-pi="${i}" aria-label="問題${i + 1}${isDone(S.li, i) ? '（クリア済み）' : ''}">${i + 1}</button>`).join('');
   $('note').innerHTML = `
     <div>
       <p class="eyebrow">${l.cat}</p>
       <h2 class="ltitle">${l.title}<small>${l.yomi}</small></h2>
+      ${l.level ? `<p class="lvline">${lvBadge(l)}<span>${['', '将棋のルールを覚えたら挑戦しよう', '手筋や終盤の考え方に慣れてきたら', '実戦経験を積んでから挑戦しよう'][l.level]}</span></p>` : ''}
     </div>
     <div class="intro">${l.intro.map(t => `<p>${T(t)}</p>`).join('')}</div>
     <div class="probbar">
