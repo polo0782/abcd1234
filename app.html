@@ -2305,6 +2305,17 @@ function loadLesson(i, pi = 0) {
 }
 function addLog(kind, html) { S.log.push({ kind, html }); }
 
+const DEF_MSG = {
+  king: '受かってはいますが、今回は玉を逃げて受ける「早逃げ」を考えよう。',
+  capture: '受かってはいますが、今回は攻めてきた相手の駒を取って受ける手を考えよう。',
+  drop: '受かってはいますが、今回は持ち駒を打って受ける手を考えよう。'
+};
+function defTypeOk(pos, m, dt) {
+  if (dt === 'king') return !!m.from && pos.board[m.from[0]][m.from[1]].t === 'K';
+  if (dt === 'capture') return !m.drop && !!pos.board[m.to[0]][m.to[1]];
+  if (dt === 'drop') return !!m.drop;
+  return true;
+}
 function judge(step, m) {
   const key = moveKey(m), wrong = step.wrong && step.wrong[key];
   if ([].concat(step.move || []).includes(key)) return { ok: true, main: true };
@@ -2318,11 +2329,11 @@ function judge(step, m) {
   }
   if (step.kind === 'mate') return { ok: false, msg: wrong || (inCheck(q, 1) ? '王手ですが、詰んでいません。玉の逃げ道が残っています。' : '王手になっていません。詰ます手を探そう。') };
   if (step.kind === 'defend') {
-    const pc = m.from && S.pos.board[m.from[0]][m.from[1]];
-    if (step.kingOnly && (!pc || pc.t !== 'K')) return { ok: false, msg: wrong || '今回は玉を逃げて受ける「早逃げ」を考えよう。' };
     const mm = mateIn1(q, 1);
-    if (!mm) return { ok: true };
-    return { ok: false, msg: `それだと${notate(q, mm, 1, m.to)}で詰まされてしまいます。` };
+    if (mm) return { ok: false, msg: `それだと${notate(q, mm, 1, m.to)}で詰まされてしまいます。` };
+    const dt = step.defType || (step.kingOnly ? 'king' : '');
+    if (dt && !defTypeOk(S.pos, m, dt)) return { ok: false, msg: wrong || DEF_MSG[dt] };
+    return { ok: true };
   }
   return { ok: false, msg: wrong };
 }
@@ -2562,7 +2573,8 @@ window.__verifyLessons = () => {
       if (s.kind === 'tsumero' && !isTsumero(pos, mv)) errs.push(`step${i + 1} 詰めろでない`);
       if (s.kind === 'mate' && !isMate(after(pos, mv, 0), 1)) errs.push(`step${i + 1} 詰みでない`);
       if (s.kind === 'defend' && (!mateIn1(pos, 1) || mateIn1(after(pos, mv, 0), 1))) errs.push(`step${i + 1} 受けになっていない`);
-      if (s.kingOnly && (!mv.from || pos.board[mv.from[0]][mv.from[1]].t !== 'K')) errs.push(`step${i + 1} 玉の手でない`);
+      const dt = s.defType || (s.kingOnly ? 'king' : '');
+      if (dt && !defTypeOk(pos, mv, dt)) errs.push(`step${i + 1} 受けの種類(${dt})が違う`);
       applyMove(pos, mv, 0);
       const sq = ([f, r]) => `${f}${r}`;
       if (s.chk) {
