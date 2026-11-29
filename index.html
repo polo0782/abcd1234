@@ -132,6 +132,7 @@ button { font: inherit; color: inherit; }
 .pbtn.done { border-color: var(--ok); color: var(--ok); font-weight: 700; }
 .pbtn.cur { background: var(--accent); border-color: var(--accent); color: var(--bg); font-weight: 700; }
 .btn.toggle[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); font-weight: 700; }
+.lenreveal { font-weight: 700; color: var(--accent); }
 .desc { margin: 0; font-size: 14px; color: var(--muted); }
 .desc.note { font-size: 12px; }
 .btn:disabled.toggle { opacity: .4; }
@@ -3147,6 +3148,16 @@ function flipProblem(p) {
   });
   return { ...p, flip: true, first: flipMove(p.first), firstNote: flipText(p.firstNote), desc: flipText(p.desc), steps: p.steps.map(step) };
 }
+// 詰将棋（pv だけ持つ問題）を、手順ステップに展開する
+function expandTsume(p) {
+  if (!p.pv) return p;
+  const steps = [];
+  for (let i = 0; i < p.pv.length; i += 2) {
+    steps.push({ kind: 'tsume', move: p.pv[i], reply: p.pv[i + 1], prompt: i === 0 ? '王手の連続で、後手の玉を詰ませよう。' : '王手を続けよう。',
+      hint: '', after: i + 1 >= p.pv.length ? '詰み！' : '', note: '' });
+  }
+  return { ...p, desc: p.desc || '玉方（後手）の持ち駒は残り全部です。', steps };
+}
 // 盤上に成っていない飛車・角があると、反転で飛車と角の位置が実戦ではありえない形になるので反転しない
 function canFlip(p) {
   const b = parseSfen(p.sfen).board;
@@ -3169,7 +3180,9 @@ const T = t => (S.flip ? flipText(t) : t);
 
 function loadLesson(i, pi = 0) {
   S.li = i; S.pi = pi;
-  S.prob = S.flip && canFlip(L().problems[pi]) ? flipProblem(L().problems[pi]) : L().problems[pi];
+  const base = expandTsume(L().problems[pi]);
+  S.prob = S.flip && canFlip(base) ? flipProblem(base) : base;
+  S.showLen = false;
   S.si = 0; S.pos = loadPos(P()); S.sel = null; S.last = null;
   S.kifu = []; S.log = []; S.busy = false; S.done = false; S.hint = false; S.flash = null; S.pending = null;
   $('promo').hidden = true;
@@ -3199,6 +3212,11 @@ function judge(step, m) {
   if ([].concat(step.move || []).includes(key)) return { ok: true, main: true };
   const q = after(S.pos, m, 0);
   if (step.kind === 'mate' && isMate(q, 1)) return { ok: true };
+  if (step.kind === 'tsume') {
+    if (!inCheck(q, 1)) return { ok: false, msg: '詰将棋は王手の連続で詰ませます。王手になる手を指そう。' };
+    if (isMate(q, 1)) return { ok: true, finish: true };
+    return { ok: false, msg: 'その王手では詰みません。別の王手を考えよう。' };
+  }
   if (step.kind === 'tsumero') {
     if (inCheck(q, 1)) return { ok: false, msg: wrong || '王手は詰めろではありません。王手をかけずに、次に詰ます狙いを作る手を探そう。' };
     const mm = mateIn1(q, 0);
@@ -3229,6 +3247,7 @@ function tryMove(m) {
   const n = notate(S.pos, m, 0, S.last && S.last.to);
   applyMove(S.pos, m, 0);
   S.kifu.push(n); S.last = m; S.hint = false; S.moved = true;
+  if (j.finish) { addLog('ok', `<b>${n}</b>詰み！`); S.si = P().steps.length - 1; advance(); return; }
   if (j.alt) {
     addLog('ok', `<b>${n}</b>それも詰めろです！ 次に${j.threat}までの詰みがあります。正解です。`);
     S.si = P().steps.length - 1; advance(); return;
@@ -3257,7 +3276,9 @@ function advance() {
 }
 function showHint() {
   if (S.done || S.busy) return;
-  S.hint = true; addLog('hint', P().steps[S.si].hint); render();
+  const st = P().steps[S.si];
+  const text = st.kind === 'tsume' ? `${notate(S.pos, parseMove([].concat(st.move)[0]), 0, S.last && S.last.to)} を指してみよう。` : st.hint;
+  S.hint = true; addLog('hint', text); render();
 }
 function goNext() {
   if (S.pi + 1 < L().problems.length) loadLesson(S.li, S.pi + 1);
@@ -3393,10 +3414,13 @@ function renderNote() {
     ${p.desc ? `<p class="desc">${p.desc}</p>` : ''}
     ${!canFlip(l.problems[S.pi]) ? '<p class="desc note">この問題は飛車・角の位置が変わってしまうため、左右反転できません。</p>' : ''}
     <div class="task ${S.done ? 'clear' : ''}">
-      <div class="stephead"><span>${S.done ? `全${n}手 完了` : `${S.si + 1}手目 / 全${n}手`}</span><span class="dots">${dots}</span></div>
+      <div class="stephead">${p.pv
+        ? `<span>${S.done ? `${p.pv.length}手詰でした` : `${S.si + 1}回目の王手`}</span>${S.showLen && !S.done ? `<span class="lenreveal">この問題は${p.pv.length}手詰です</span>` : ''}`
+        : `<span>${S.done ? `全${n}手 完了` : `${S.si + 1}手目 / 全${n}手`}</span><span class="dots">${dots}</span>`}</div>
       <p class="prompt">${prompt}</p>
       <div class="actions">
         <button class="btn" id="bHint" ${S.done || S.busy ? 'disabled' : ''}>ヒント</button>
+        ${p.pv ? `<button class="btn" id="bLen" ${S.done ? 'disabled' : ''}>何手詰？</button>` : ''}
         <button class="btn" id="bReset">最初から</button>
         ${nextLabel ? `<button class="btn ${S.done ? 'primary' : ''}" id="bNext">${nextLabel}</button>` : ''}
       </div>
@@ -3416,6 +3440,7 @@ $('note').addEventListener('click', e => {
   if (t.id === 'bHint') showHint();
   else if (t.id === 'bReset') loadLesson(S.li, S.pi);
   else if (t.id === 'bNext') goNext();
+  else if (t.id === 'bLen') { S.showLen = true; render(); }
   else if (t.id === 'bFlip') { S.flip = !S.flip; try { localStorage.setItem(STORE + '-flip', S.flip ? '1' : '0'); } catch (e) {} loadLesson(S.li, S.pi); }
   else if (t.dataset.pi) loadLesson(S.li, +t.dataset.pi);
 });
@@ -3437,7 +3462,7 @@ loadLesson(...start);
 window.__dev = { notate, kingSq, isLegal, LESSONS, parseSfen, loadPos, flipProblem, applyMove, parseMove, moveKey, legalMoves, isTsumero, mateIn1, after, inCheck, isMate, attacked, targets };
 window.__verifyLessons = () => {
   const out = [];
-  LESSONS.forEach(l => l.problems.forEach((p0, pi) => (canFlip(p0) ? [false, true] : [false]).forEach(fl => {
+  LESSONS.forEach(l => l.problems.map(expandTsume).forEach((p0, pi) => (canFlip(p0) ? [false, true] : [false]).forEach(fl => {
     const p = fl ? flipProblem(p0) : p0, pos = loadPos(p), errs = [];
     const legal = (m, o) => {
       if (m.drop) return (pos.hands[o][m.drop] || 0) > 0 && dropTargets(pos, o, m.drop).some(([x, y]) => x === m.to[0] && y === m.to[1]) && isLegal(pos, m, o);
@@ -3455,6 +3480,17 @@ window.__verifyLessons = () => {
       const mv = parseMove([].concat(s.move)[0]);
       if (s.kind === 'tsumero' && !isTsumero(pos, mv)) errs.push(`step${i + 1} 詰めろでない`);
       if (s.kind === 'mate' && !isMate(after(pos, mv, 0), 1)) errs.push(`step${i + 1} 詰みでない`);
+      if (s.kind === 'tsume') {
+        const q = after(pos, mv, 0);
+        if (!inCheck(q, 1)) errs.push(`step${i + 1} 王手でない`);
+        const last = i === p.steps.length - 1;
+        if (last) {
+          if (!isMate(q, 1)) errs.push('最後が詰みでない');
+          if (Object.values(q.hands[0]).some(c => c > 0)) errs.push('駒余り');
+          const alts = legalMoves(pos, 0).filter(m => isMate(after(pos, m, 0), 1));
+          if (alts.length !== 1) errs.push(`最終手が${alts.length}通り`);
+        } else if (isMate(q, 1)) errs.push(`step${i + 1} で既に詰んでいる`);
+      }
       if (s.kind === 'defend' && ((!inCheck(pos, 0) && !mateIn1(pos, 1)) || mateIn1(after(pos, mv, 0), 1) || inCheck(after(pos, mv, 0), 1))) errs.push(`step${i + 1} 受けになっていない`);
       const dt = s.defType || (s.kingOnly ? 'king' : '');
       if (dt && !defTypeOk(pos, mv, dt)) errs.push(`step${i + 1} 受けの種類(${dt})が違う`);
