@@ -168,7 +168,7 @@ button { font: inherit; color: inherit; }
 
 <header class="top">
   <h1 class="brand">手筋道場</h1>
-  <p class="tag">詰将棋の一歩手前。攻めの手筋・戦法・受け方を、盤上で一手ずつ指して覚える。</p>
+  <p class="tag">詰将棋の一歩手前。攻めの手筋・戦法・受け方・詰めろを、盤上で一手ずつ指して覚える。</p>
 </header>
 
 <main class="app">
@@ -331,6 +331,74 @@ const LESSONS = [
     guard: '受ける側は、守りのない駒（浮き駒）を飛車の縦横の通り道に置かないこと。ひもをつけておけば、両取りされても怖くありません。'
   },
   {
+    id: 'dengaku', cat: '駒の手筋', title: '田楽刺し', yomi: 'でんがくざし',
+    sfen: 'lnsgkgsnl/7r1/ppppppp1p/7b1/9/9/PPPPPPP1P/1B2R4/LNSGKGSN1 b L 1',
+    intro: [
+      '田楽刺しは、縦に並んだ相手の駒を、香車で串刺しにする手筋です。田楽の串に見立ててこう呼びます。',
+      '前の駒が逃げれば後ろの駒が取られ、後ろの駒を逃がせば前の駒が取られます。',
+      '局面：後手の角（2四）と飛車（2二）が2筋に縦に並んでいます。持ち駒の香を使おう。'
+    ],
+    steps: [
+      { move: 'L*28', prompt: '2筋に並んだ角と飛車を、香で串刺しにしよう。',
+        hint: '2八に香を打ちます。「香は下段から打て」が基本です。',
+        after: '角が逃げれば飛車、飛車が逃げれば角が取れます。',
+        reply: '2446', note: '後手は角を4六へ逃がしました。',
+        wrong: { 'L*25': '田楽刺しにはなっていますが、香は下段から打つのが基本。間に駒を打たれても、まだ攻め続けられます。2八に打ってみよう。',
+                 'L*26': '田楽刺しにはなっていますが、香は下段から打つのが基本。間に駒を打たれても、まだ攻め続けられます。2八に打ってみよう。',
+                 'L*27': '田楽刺しにはなっていますが、香は下段から打つのが基本。間に駒を打たれても、まだ攻め続けられます。2八に打ってみよう。' } },
+      { move: ['2822+', '2822'], prompt: '角には逃げられました。後ろの飛車を取ろう。',
+        hint: '2八の香で2二の飛車を取ります（成っても成らなくてもOK）。',
+        after: '香と飛車の交換で、大きな駒得です。',
+        reply: '3122', note: '後手は△同銀と取り返しました。' }
+    ],
+    outro: '田楽刺しは、香の「まっすぐどこまでも進める」性質を使った両取り。相手の駒が縦に並んだら、香を下段から打ってみよう。',
+    guard: '受ける側は、飛車・角・玉などの大事な駒を、別の駒と同じ筋に縦に並べたままにしないよう注意しよう。'
+  },
+  {
+    id: 'shibari', cat: '駒の手筋', title: 'しばり', yomi: 'ピン',
+    sfen: 'ln1g2knl/1r3g1s1/pppp2ppp/4pp3/2B6/9/PP1PP1PPP/2K4R1/LNSG1GSNL b P 1',
+    intro: [
+      'しばり（ピン）は、玉の前にいて「動くと玉が取られてしまう」ために動けなくなった駒を狙う手筋です。',
+      'しばられた駒は、守りの役目を果たせません。そこを攻めれば、相手はうまく受けられません。',
+      '局面：7五の角が、4二の金と3一の玉を斜めに串刺しにしています。この金は、斜めの線から外れる動きができません。'
+    ],
+    steps: [
+      { move: 'P*43', prompt: 'しばられた4二の金を、歩で攻めよう。',
+        hint: '4三に歩を打ちます。金がこの歩を取ると、3一の玉が角に取られる形になるので取れません。',
+        after: '金は4三の歩を取れません。次に▲4二歩成で金が取られます。',
+        reply: '3141', note: '後手は玉を4一に寄って、しばりをほどきました。でも、もう手遅れです。' },
+      { move: '4342+', prompt: '4二の金を取ろう。',
+        hint: '4三の歩で4二の金を取り、成ってと金にします。',
+        after: '王手で金を取りました。4二のと金は角が守っているので、玉で取り返すこともできません。',
+        wrong: { '4342': '成ってと金にしよう。' } }
+    ],
+    outro: '玉と同じ斜め（または縦・横）の線にいる駒は、しばられて動けないことがあります。動けない駒を攻めるのが、しばりの手筋です。',
+    guard: '受ける側は、玉と同じ線に大事な駒を並べたままにしないこと。しばられたら、早めに玉を動かしてほどこう。'
+  },
+  {
+    id: 'chidori', cat: '駒の手筋', title: '千鳥の銀', yomi: 'ちどりのぎん',
+    sfen: 'lnsgk1snl/1r4gb1/ppppppp1p/7p1/6S2/9/PPPPPP1PP/1B4R2/LNSGKG1NL b p 1',
+    intro: [
+      '「銀は千鳥に使え」という格言があります。千鳥がジグザグに歩くように、銀は斜め前・斜め後ろへと動かすと働きがよい、という意味です。',
+      '銀は真後ろには下がれませんが、斜め後ろには下がれます。攻めて、危なくなったら斜めに引く。これが銀の上手な使い方です。',
+      '局面：3五の銀の斜め前に、後手の歩が2四まで出てきています。'
+    ],
+    steps: [
+      { move: '3524', prompt: '銀で2四の歩を取ろう。',
+        hint: '3五の銀を、斜め前の2四へ。',
+        after: '銀が前に出て、歩を1枚得しました。',
+        reply: 'P*23', note: '後手は△2三歩と打って、銀を追い払いにきました。' },
+      { move: ['2435', '2415'], prompt: '銀が歩に当たっています。銀を助けよう。',
+        hint: '銀は真後ろ（2五）には下がれません。斜め後ろの3五か1五へ引きます。',
+        after: '斜め後ろへ引いて、銀を守りました。前に出たり引いたり、ジグザグに使えるのが銀の強みです。',
+        wrong: { '2423': '2三の歩を取ると、△同金で銀をただで取られてしまいます。', '2423+': '2三の歩を取ると、△同金で銀をただで取られてしまいます。',
+                 '2433': '3三に出ると、桂・角・金に取られてしまいます。', '2433+': '3三に出ると、桂・角・金に取られてしまいます。',
+                 '2413': '1三に出ると、香や桂に取られてしまいます。', '2413+': '1三に出ると、香や桂に取られてしまいます。' } }
+    ],
+    outro: '銀は「斜め前に出て、斜め後ろに引く」。真後ろに下がれない代わりに、斜め後ろへの動きを上手に使おう。',
+    guard: '受ける側は、出てきた銀を歩で追い返すのが基本。ただし銀は斜めに引けるので、追った後に駒を取られないかも確認しよう。'
+  },
+  {
     id: 'bougin', cat: '戦法', title: '棒銀', yomi: 'ぼうぎん',
     sfen: 'lnsgkgsnl/1r5b1/ppppppppp/9/9/9/PPPPPPPPP/1B5R1/LNSGKGSNL b - 1',
     intro: [
@@ -383,6 +451,24 @@ const LESSONS = [
     outro: '底歩は横からの攻めに強く、金と組み合わせると竜でもなかなか崩せません。打つ前に、その筋に自分の歩がないか（二歩）を必ず確認しよう。'
   },
   {
+    id: 'kinzoko', cat: '受けの手筋', title: '金底の歩', yomi: 'きんぞこのふ',
+    sfen: 'lnsgk2nl/1r4g2/ppppppppp/9/9/2P6/PPSPP1P2/2GK1G3/LN6+r b P 1',
+    intro: [
+      '「金底の歩、岩よりも堅し」という格言があります。金のすぐ下の段に歩を打って守る形です。',
+      '金が歩を守り、歩が金を守る。お互いに支え合うので、横から竜や飛車が来てもなかなか崩れません。',
+      '局面：後手の竜が1九から、横に自陣へ入り込もうとしています。'
+    ],
+    steps: [
+      { move: 'P*49', prompt: '竜の横の利きを止めつつ、金と支え合える場所に歩を打とう。',
+        hint: '4八の金の真下、4九に歩を打ちます。',
+        after: '金と歩がお互いを守る「金底の歩」。竜が4九の歩を取っても▲同金で、竜を取り返せます。',
+        wrong: { 'P*39': '3九の歩は守りがなく、竜にただで取られてしまいます。金のすぐ下に打とう。',
+                 'P*29': '2九の歩は竜にただで取られてしまいます。金のすぐ下に打とう。',
+                 'P*59': '5九でも守れますが、竜が4九まで入ってきて金が狙われます。金の真下で止めよう。' } }
+    ],
+    outro: '金底の歩は、金と歩がお互いに支え合う堅い形。底歩の中でも特に強い守りです。'
+  },
+  {
     id: 'bougin-uke', cat: '受けの手筋', title: '棒銀の受け', yomi: 'ぼうぎんのうけ',
     sfen: 'lnsgkgsnl/1r5b1/ppppppppp/9/9/9/PPPPPPPPP/1B5R1/LNSGKGSNL b - 1',
     intro: [
@@ -428,6 +514,59 @@ const LESSONS = [
         } }
     ],
     outro: '合駒は「安い駒で」「取り返せる場所に」が基本。遠くに合駒すると、ただで取られて王手が続くことがあります。打つ前に二歩にも注意しよう。'
+  },
+  {
+    id: 'tsumero1', cat: '詰めろ', title: '頭金の詰めろ', yomi: 'あたまきんのつめろ',
+    sfen: 'lnsg1k1nl/9/ppppp1ppp/5p3/9/9/PPPPP1PPP/1B5R1/LNSGKGSNL b GPrb 1',
+    intro: [
+      '詰めろは「次に王手をかければ詰む」状態を作る手です。王手ではないのがポイント。相手は受けなければ負けになります。',
+      '詰将棋は王手の連続で詰ます練習でしたが、実戦では王手をかけずに詰めろをかける方が強いことがよくあります。',
+      '局面：後手玉は4一。持ち駒の金と歩で、詰めろをかけよう。'
+    ],
+    steps: [
+      { kind: 'tsumero', move: 'P*43', prompt: '王手をかけずに、次に詰ます狙いを作ろう。',
+        hint: '4三に歩を打ちます。次に▲4二金と打てば、歩が金を支えて詰みです（頭金）。',
+        after: '詰めろです！ 次に▲4二金打で詰みます。',
+        reply: '8384', note: '後手は受けずに攻めてきました。' },
+      { kind: 'mate', move: 'G*42', prompt: '詰ませよう！', hint: '4二に金を打ちます。',
+        after: '詰み！ 4三の歩に支えられた「頭金」です。' }
+    ],
+    outro: '詰めろは「次に詰ます」準備の一手。玉の頭に歩を打って金の支えを作るのは、最も基本的な詰めろの形です。',
+    guard: '詰めろをかけられたら、まず「相手は次に何で詰ますのか」を読もう。詰ます駒を打つ場所を守る、玉を逃げる、などで受けます。'
+  },
+  {
+    id: 'tsumero2', cat: '詰めろ', title: '竜で詰めろ', yomi: 'りゅうでつめろ',
+    sfen: 'ln2g1knl/7b1/pp1pppppp/2+R6/9/9/PPPPPPPPP/1B7/LNSGKGSNL b Gs 1',
+    intro: [
+      '竜（龍）は縦にも横にも遠くまで利きます。竜の利きで「金を打つ場所」を支えるのが、よくある詰めろのかけ方です。',
+      '局面：後手玉は3一。持ち駒は金1枚。7四の竜を使って詰めろをかけよう。'
+    ],
+    steps: [
+      { kind: 'tsumero', move: '7472', prompt: '竜を動かして、王手をかけずに詰めろをかけよう。',
+        hint: '竜を7二に入ります。竜の横の利きが3二まで通り、次に▲3二金打で詰みです。',
+        after: '詰めろです！ 竜が3二の地点を支えています。',
+        reply: '9394', note: '後手は受けを間違えて、端歩を突きました。' },
+      { kind: 'mate', move: 'G*32', prompt: '詰ませよう！', hint: '3二に金を打ちます。',
+        after: '詰み！ 竜の横の利きに支えられた金です。' }
+    ],
+    outro: '竜の詰めろは「王手をかけずに、金を打つ地点に利きを足す」のがコツ。竜を相手の玉と同じ段や筋に、少し離れて置くと強力です。',
+    guard: '竜が自陣の段に入ってきたら要注意。竜の利きが通る地点に、合駒や金を先に置いておこう。'
+  },
+  {
+    id: 'tsumero-uke', cat: '詰めろ', title: '詰めろを受ける', yomi: 'つめろをうける',
+    sfen: 'lnsgkgsnl/1r5b1/ppp1ppppp/9/9/3P5/PPP1PPPPP/9/LN1K1GSNL b gp 1',
+    first: 'P*67', firstNote: '後手が6七に歩を打ってきました。これは詰めろです！',
+    intro: [
+      '今度はあなたが詰めろをかけられた側です。',
+      '後手は△6七歩と打ちました。次に△6八金と打てば、歩に支えられた頭金で詰みです。',
+      '受け方は「詰ます地点を守る」「玉を逃げる」などいくつかあります。正解は一つではありません。'
+    ],
+    steps: [
+      { kind: 'defend', move: '4958', prompt: '次の△6八金打を防ぐ手を指そう。',
+        hint: '例えば4九の金を5八に上がると、6八に金の利きができて、△6八金には▲同金と取れます。玉を逃げる手もあります。',
+        after: '詰めろを受けました！ これで後手はすぐには詰ませられません。' }
+    ],
+    outro: '詰めろを受けるときは、相手の「詰ます手」を具体的に読むのが第一歩。金を寄せて守る、玉を早めに逃げる（「玉の早逃げ八手の得」）などの受け方があります。'
   }
 ];
 
@@ -558,6 +697,47 @@ function applyMove(pos, m, o) {
   b[m.to[0]][m.to[1]] = { t: p.t, o: p.o, pr: p.pr || !!m.promote };
 }
 
+/* ---------- 王手・詰みの判定 ---------- */
+function clonePos(pos) { return { board: pos.board.map(c => c.map(p => p && { ...p })), hands: pos.hands.map(h => ({ ...h })) }; }
+function kingSq(pos, o) {
+  for (let f = 1; f <= 9; f++) for (let r = 1; r <= 9; r++) { const p = pos.board[f][r]; if (p && p.t === 'K' && p.o === o) return [f, r]; }
+  return null;
+}
+function attacked(pos, f, r, by) {
+  for (let x = 1; x <= 9; x++) for (let y = 1; y <= 9; y++) {
+    const p = pos.board[x][y];
+    if (p && p.o === by && targets(pos, x, y).some(([a, b]) => a === f && b === r)) return true;
+  }
+  return false;
+}
+function inCheck(pos, o) { const k = kingSq(pos, o); return !!k && attacked(pos, k[0], k[1], 1 - o); }
+function pseudoMoves(pos, o) {
+  const out = [];
+  for (let f = 1; f <= 9; f++) for (let r = 1; r <= 9; r++) {
+    const p = pos.board[f][r];
+    if (!p || p.o !== o) continue;
+    for (const [x, y] of targets(pos, f, r)) {
+      const opt = promoOption(p, r, y);
+      if (opt !== 'forced') out.push({ from: [f, r], to: [x, y], promote: false });
+      if (opt !== 'none') out.push({ from: [f, r], to: [x, y], promote: true });
+    }
+  }
+  for (const t of HAND_ORDER) if (pos.hands[o][t] > 0) for (const sq of dropTargets(pos, o, t)) out.push({ drop: t, to: sq });
+  return out;
+}
+function after(pos, m, o) { const q = clonePos(pos); applyMove(q, m, o); return q; }
+function hasEscape(pos, o) { return pseudoMoves(pos, o).some(m => !inCheck(after(pos, m, o), o)); }
+function isLegal(pos, m, o) {
+  const q = after(pos, m, o);
+  if (inCheck(q, o)) return false;
+  if (m.drop === 'P' && inCheck(q, 1 - o) && !hasEscape(q, 1 - o)) return false; // 打ち歩詰め
+  return true;
+}
+function legalMoves(pos, o) { return pseudoMoves(pos, o).filter(m => isLegal(pos, m, o)); }
+function isMate(pos, o) { return inCheck(pos, o) && !hasEscape(pos, o); }
+function mateIn1(pos, o) { return legalMoves(pos, o).find(m => isMate(after(pos, m, o), 1 - o)) || null; }
+function isTsumero(pos, m) { const q = after(pos, m, 0); return !inCheck(q, 1) && !!mateIn1(q, 0); }
+
 /* ---------- 進捗 ---------- */
 const STORE = 'tesuji-dojo-done';
 let doneSet = new Set();
@@ -583,12 +763,31 @@ function loadLesson(i) {
 }
 function addLog(kind, html) { S.log.push({ kind, html }); }
 
+function judge(step, m) {
+  const key = moveKey(m), wrong = step.wrong && step.wrong[key];
+  if ([].concat(step.move || []).includes(key)) return { ok: true, main: true };
+  const q = after(S.pos, m, 0);
+  if (step.kind === 'mate' && isMate(q, 1)) return { ok: true };
+  if (step.kind === 'tsumero') {
+    if (inCheck(q, 1)) return { ok: false, msg: wrong || '王手は詰めろではありません。王手をかけずに、次に詰ます狙いを作る手を探そう。' };
+    const mm = mateIn1(q, 0);
+    if (mm) return { ok: true, alt: true, threat: notate(q, mm, 0, m.to) };
+    return { ok: false, msg: wrong || 'その手だと、次に詰ます手がありません。玉の逃げ道をふさいだり、詰ます駒を支えたりする手を探そう。' };
+  }
+  if (step.kind === 'mate') return { ok: false, msg: wrong || (inCheck(q, 1) ? '王手ですが、詰んでいません。玉の逃げ道が残っています。' : '王手になっていません。詰ます手を探そう。') };
+  if (step.kind === 'defend') {
+    const mm = mateIn1(q, 1);
+    if (!mm) return { ok: true };
+    return { ok: false, msg: `それだと${notate(q, mm, 1, m.to)}で詰まされてしまいます。` };
+  }
+  return { ok: false, msg: wrong };
+}
 function tryMove(m) {
   const step = L().steps[S.si];
-  const key = moveKey(m);
   S.sel = null;
-  if (![].concat(step.move).includes(key)) {
-    addLog('ng', (step.wrong && step.wrong[key]) || 'その手ではありません。もう一度考えてみよう。困ったら「ヒント」を押してね。');
+  const j = judge(step, m);
+  if (!j.ok) {
+    addLog('ng', j.msg || 'その手ではありません。もう一度考えてみよう。困ったら「ヒント」を押してね。');
     S.flash = m.to; render();
     setTimeout(() => { S.flash = null; render(); }, 450);
     return;
@@ -596,8 +795,12 @@ function tryMove(m) {
   const n = notate(S.pos, m, 0, S.last && S.last.to);
   applyMove(S.pos, m, 0);
   S.kifu.push(n); S.last = m; S.hint = false; S.moved = true;
+  if (j.alt) {
+    addLog('ok', `<b>${n}</b>それも詰めろです！ 次に${j.threat}までの詰みがあります。正解です。`);
+    S.si = L().steps.length - 1; advance(); return;
+  }
   addLog('ok', `<b>${n}</b>${step.after}`);
-  if (step.reply) {
+  if (step.reply && j.main) {
     S.busy = true; render();
     setTimeout(() => {
       const rm = parseMove(step.reply);
@@ -624,7 +827,12 @@ function onCell(f, r) {
   const p = S.pos.board[f][r];
   if (S.sel && S.sel.hand) {
     const t = S.sel.hand;
-    if (dropTargets(S.pos, 0, t).some(([x, y]) => x === f && y === r)) { tryMove({ drop: t, to: [f, r] }); return; }
+    if (dropTargets(S.pos, 0, t).some(([x, y]) => x === f && y === r)) {
+      const m = { drop: t, to: [f, r] };
+      if (isLegal(S.pos, m, 0)) { tryMove(m); return; }
+      addLog('ng', inCheck(after(S.pos, m, 0), 0) ? '自分の玉が取られる形になるので、その手は指せません。' : '打ち歩詰め（歩を打って詰ませること）は反則です。');
+      S.sel = null; render(); return;
+    }
     if (!p && t === 'P' && hasPawn(S.pos, 0, f)) { addLog('ng', `二歩（にふ）です。${FW[f]}筋にはもう自分の歩があるので、そこには打てません。`); S.sel = null; render(); return; }
     if (!p && deadDrop(0, t, r)) { addLog('ng', 'そこに打つと、その駒は二度と動けません（行き所のない駒）。反則です。'); S.sel = null; render(); return; }
   } else if (S.sel) {
@@ -633,6 +841,7 @@ function onCell(f, r) {
     if (targets(S.pos, sf, sr).some(([x, y]) => x === f && y === r)) {
       const opt = promoOption(S.pos.board[sf][sr], sr, r);
       const m = { from: [sf, sr], to: [f, r], promote: opt === 'forced' };
+      if (!isLegal(S.pos, m, 0)) { addLog('ng', '自分の玉が取られる形になるので、その手は指せません。'); S.sel = null; render(); return; }
       if (opt === 'optional') { S.pending = m; render(); $('promo').hidden = false; $('pYes').focus(); return; }
       tryMove(m); return;
     }
@@ -673,8 +882,8 @@ function hintMove() {
 function render() {
   const pos = S.pos, hm = hintMove();
   let tg = [];
-  if (S.sel && S.sel.hand) tg = dropTargets(pos, 0, S.sel.hand);
-  else if (S.sel) tg = targets(pos, S.sel.sq[0], S.sel.sq[1]);
+  if (S.sel && S.sel.hand) tg = dropTargets(pos, 0, S.sel.hand).filter(to => isLegal(pos, { drop: S.sel.hand, to }, 0));
+  else if (S.sel) tg = targets(pos, S.sel.sq[0], S.sel.sq[1]).filter(to => isLegal(pos, { from: S.sel.sq, to, promote: false }, 0));
   const isIn = (arr, f, r) => arr.some(([x, y]) => x === f && y === r);
   const eq = (a, f, r) => a && a[0] === f && a[1] === r;
 
@@ -758,6 +967,7 @@ try { const id = localStorage.getItem(STORE + '-last'); const i = LESSONS.findIn
 loadLesson(start);
 
 /* 開発用: 全レッスンの正解手順が合法手として指せるか検証 */
+window.__dev = { LESSONS, parseSfen, applyMove, parseMove, moveKey, legalMoves, isTsumero, mateIn1, after, inCheck };
 window.__verifyLessons = () => LESSONS.map(l => {
   const pos = parseSfen(l.sfen), errs = [];
   const legal = (m, o) => {
@@ -766,11 +976,16 @@ window.__verifyLessons = () => LESSONS.map(l => {
     if (!p || p.o !== o) return false;
     if (!targets(pos, ...m.from).some(([x, y]) => x === m.to[0] && y === m.to[1])) return false;
     const opt = promoOption(p, m.from[1], m.to[1]);
-    return m.promote ? opt !== 'none' : opt !== 'forced';
+    return (m.promote ? opt !== 'none' : opt !== 'forced') && isLegal(pos, m, o);
   };
   if (l.first) { const fm = parseMove(l.first); if (!legal(fm, 1)) errs.push('first'); applyMove(pos, fm, 1); }
+  if (l.cat === '詰めろ' && !l.first && mateIn1(pos, 0)) errs.push('初形で1手詰みがある');
   l.steps.forEach((s, i) => {
     for (const k of [].concat(s.move)) if (!legal(parseMove(k), 0)) errs.push(`step${i + 1} ${k}`);
+    const mv = parseMove([].concat(s.move)[0]);
+    if (s.kind === 'tsumero' && !isTsumero(pos, mv)) errs.push(`step${i + 1} 詰めろでない`);
+    if (s.kind === 'mate' && !isMate(after(pos, mv, 0), 1)) errs.push(`step${i + 1} 詰みでない`);
+    if (s.kind === 'defend' && (!mateIn1(pos, 1) || mateIn1(after(pos, mv, 0), 1))) errs.push(`step${i + 1} 受けになっていない`);
     applyMove(pos, parseMove([].concat(s.move)[0]), 0);
     if (s.reply) { const rm = parseMove(s.reply); if (!legal(rm, 1)) errs.push(`reply${i + 1} ${s.reply}`); applyMove(pos, rm, 1); }
   });
