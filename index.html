@@ -1,0 +1,722 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+</head>
+<body>
+<title>手筋道場</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+<style>
+/* Layout: lesson index | wooden board with both komadai | lesson notebook (task, feedback, kifu) */
+:root {
+  --bg: #eceeea; --surface: #fbfcfa; --surface-2: #f2f4f0; --fg: #1d2421; --muted: #5d6964; --line: #d3d9d4;
+  --accent: #2b4c78; --accent-soft: #dde6f1; --ok: #2c7347; --ok-soft: #e0efe5; --ng: #a83a2f; --ng-soft: #f6e1dd;
+  --board: #e0bd7b; --board-2: #d4ab65; --grid: #5b3d1a; --piece: #f4ddae; --piece-2: #e6c88c; --ink: #1c140e; --ink-pro: #b02a1f;
+  --hl-sel: rgba(43, 76, 120, .34); --hl-last: rgba(255, 220, 110, .6); --hl-hint: rgba(44, 115, 71, .42); --dot: rgba(43, 76, 120, .55);
+  --font-piece: "Shippori Mincho B1", "Hiragino Mincho ProN", "Yu Mincho", serif;
+  --font-body: "Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #131716; --surface: #1b2120; --surface-2: #222927; --fg: #e5ebe7; --muted: #9ba8a2; --line: #2e3735;
+    --accent: #93b4e6; --accent-soft: #223247; --ok: #74cf95; --ok-soft: #1b3326; --ng: #f0907f; --ng-soft: #3a2320;
+    --board: #c4a062; --board-2: #b48f53; --grid: #3f2a10; --piece: #ead0a0; --piece-2: #d6b67c; --ink: #1c140e; --ink-pro: #a3221a;
+    --hl-sel: rgba(30, 60, 110, .45); --hl-last: rgba(255, 210, 90, .5); --hl-hint: rgba(30, 110, 60, .5); --dot: rgba(25, 50, 95, .7);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #131716; --surface: #1b2120; --surface-2: #222927; --fg: #e5ebe7; --muted: #9ba8a2; --line: #2e3735;
+  --accent: #93b4e6; --accent-soft: #223247; --ok: #74cf95; --ok-soft: #1b3326; --ng: #f0907f; --ng-soft: #3a2320;
+  --board: #c4a062; --board-2: #b48f53; --grid: #3f2a10; --piece: #ead0a0; --piece-2: #d6b67c; --ink: #1c140e; --ink-pro: #a3221a;
+  --hl-sel: rgba(30, 60, 110, .45); --hl-last: rgba(255, 210, 90, .5); --hl-hint: rgba(30, 110, 60, .5); --dot: rgba(25, 50, 95, .7);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 15px; line-height: 1.7; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.top { padding-block: 18px 6px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); max-width: 1320px; margin: 0 auto; display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+.brand { font-family: var(--font-piece); font-weight: 800; font-size: 28px; letter-spacing: .08em; margin: 0; }
+.tag { color: var(--muted); margin: 0; font-size: 14px; }
+
+.app { max-width: 1320px; margin: 0 auto; padding-block: 12px 40px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; grid-template-columns: 210px minmax(0, 1fr) 380px; gap: 28px; align-items: start; }
+
+/* lesson index */
+.nav { display: flex; flex-direction: column; gap: 18px; position: sticky; top: calc(env(safe-area-inset-top, 0px) + 12px); }
+.nav h3 { font-size: 12px; letter-spacing: .14em; color: var(--muted); margin: 0 0 6px; font-weight: 700; }
+.nav ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.nav button { width: 100%; text-align: left; background: none; border: 0; padding: 8px 10px; border-radius: 6px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.nav button:hover { background: var(--surface-2); }
+.nav button[aria-current="true"] { background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+.nav .ruby { font-size: 11px; color: var(--muted); font-weight: 400; display: block; line-height: 1.2; }
+.nav .chk { font-size: 11px; color: var(--ok); border: 1px solid currentColor; border-radius: 3px; padding: 0 4px; line-height: 1.5; flex: none; }
+
+/* board column */
+.stage { display: flex; flex-direction: column; align-items: center; gap: 10px; min-width: 0; }
+.status { font-weight: 700; font-size: 14px; min-height: 1.7em; display: flex; gap: 8px; align-items: center; }
+.status .pill { padding: 1px 10px; border-radius: 99px; background: var(--accent-soft); color: var(--accent); }
+.status .pill.wait { background: var(--surface-2); color: var(--muted); }
+.status .pill.clear { background: var(--ok-soft); color: var(--ok); }
+.boardbox { width: min(100%, 560px); display: flex; flex-direction: column; gap: 8px; position: relative; }
+.hand { display: flex; align-items: center; gap: 6px; min-height: 52px; padding: 6px 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; flex-wrap: wrap; }
+.hand .who { font-size: 12px; color: var(--muted); margin-right: 4px; white-space: nowrap; }
+.hand.gote { flex-direction: row-reverse; }
+.hand .none { color: var(--muted); font-size: 13px; }
+.hp { position: relative; width: 40px; height: 44px; border: 0; background: none; padding: 0; cursor: default; border-radius: 6px; }
+.hand.sente .hp { cursor: pointer; }
+.hp .cnt { position: absolute; right: -4px; bottom: -2px; background: var(--fg); color: var(--bg); font-size: 11px; line-height: 16px; min-width: 16px; border-radius: 8px; text-align: center; font-weight: 700; }
+.hp.sel { background: var(--hl-sel); }
+.hp.hint { background: var(--hl-hint); animation: pulse 1.2s ease-in-out infinite; }
+.hp .pc { font-size: 24px; }
+
+.bgrid { display: grid; grid-template-columns: minmax(0, 1fr) 22px; grid-template-rows: 20px auto; gap: 2px 4px; }
+.files { display: grid; grid-template-columns: repeat(9, 1fr); font-size: 12px; color: var(--muted); text-align: center; font-variant-numeric: tabular-nums; padding: 0 8px; }
+.ranks { display: grid; grid-template-rows: repeat(9, 1fr); font-size: 12px; color: var(--muted); align-items: center; padding: 8px 0; }
+.wood { background: linear-gradient(160deg, var(--board), var(--board-2)); padding: 8px; border-radius: 4px; box-shadow: 0 1px 0 rgba(0,0,0,.08), 0 8px 24px -12px rgba(60,40,10,.45); }
+.board { display: grid; grid-template-columns: repeat(9, 1fr); aspect-ratio: 9 / 9.8; border: 2px solid var(--grid); container-type: inline-size; }
+.cell { position: relative; border: 0; border-right: 1px solid var(--grid); border-bottom: 1px solid var(--grid); background: transparent; padding: 0; display: grid; place-items: center; cursor: pointer; min-width: 0; }
+.cell:nth-child(9n) { border-right: 0; }
+.cell:nth-child(n+73) { border-bottom: 0; }
+.cell.star::after { content: ""; position: absolute; width: 7px; height: 7px; border-radius: 50%; background: var(--grid); right: -4px; bottom: -4px; z-index: 1; pointer-events: none; }
+.cell.last { background: var(--hl-last); }
+.cell.lastfrom { background: color-mix(in srgb, var(--hl-last) 45%, transparent); }
+.cell.sel { background: var(--hl-sel); }
+.cell.hint { background: var(--hl-hint); animation: pulse 1.2s ease-in-out infinite; }
+.cell.tg::before { content: ""; position: absolute; width: 26%; height: 24%; border-radius: 50%; background: var(--dot); pointer-events: none; }
+.cell.tg.cap::before { width: 88%; height: 88%; background: none; border: 3px solid var(--dot); border-radius: 8px; }
+.cell.flash { animation: shake .4s; background: color-mix(in srgb, var(--ng) 35%, transparent); }
+
+.pc { display: grid; place-items: center; width: 86%; height: 92%; font-family: var(--font-piece); font-weight: 800; color: var(--ink); line-height: 1; pointer-events: none;
+  font-size: calc(100cqi / 9 * .56); filter: drop-shadow(0 1px 1px rgba(40,25,5,.45)); }
+.pc > span { width: 100%; height: 100%; display: grid; place-items: center; padding-top: 12%;
+  background: linear-gradient(180deg, var(--piece), var(--piece-2)); clip-path: polygon(50% 0, 86% 16%, 100% 100%, 0 100%, 14% 16%); }
+.pc.g { transform: rotate(180deg); }
+.pc.pro { color: var(--ink-pro); }
+.pc.small > span { font-size: .78em; letter-spacing: -.05em; }
+.hp .pc { width: 100%; height: 100%; }
+.moved .pc { animation: land .28s ease-out; }
+
+.promo { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(20,15,8,.35); border-radius: 8px; z-index: 5; }
+.promo .box { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; align-items: center; box-shadow: 0 12px 40px rgba(0,0,0,.3); }
+.promo .row { display: flex; gap: 10px; }
+
+/* notebook */
+.note { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.eyebrow { font-size: 12px; letter-spacing: .16em; color: var(--accent); font-weight: 700; margin: 0; }
+.ltitle { font-family: var(--font-piece); font-weight: 800; font-size: 30px; margin: 0; line-height: 1.25; text-wrap: balance; }
+.ltitle small { font-family: var(--font-body); font-weight: 400; font-size: 14px; color: var(--muted); margin-left: 8px; }
+.intro p { margin: 0 0 8px; }
+.intro p:last-child { margin: 0; color: var(--muted); font-size: 14px; }
+.task { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 8px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+.task.clear { border-left-color: var(--ok); }
+.task .stephead { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--muted); gap: 10px; }
+.dots { display: flex; gap: 4px; flex-wrap: wrap; }
+.dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--line); display: block; }
+.dots i.on { background: var(--ok); }
+.dots i.cur { background: var(--accent); }
+.task .prompt { font-weight: 700; font-size: 16px; margin: 0; }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.btn { border: 1px solid var(--line); background: var(--surface); padding: 6px 14px; border-radius: 6px; cursor: pointer; font-size: 14px; }
+.btn:hover { background: var(--surface-2); }
+.btn.primary { background: var(--accent); color: var(--bg); border-color: var(--accent); font-weight: 700; }
+.btn:disabled { opacity: .45; cursor: default; }
+.log { display: flex; flex-direction: column; gap: 8px; max-height: 340px; overflow-y: auto; padding-right: 2px; }
+.msg { padding: 8px 12px; border-radius: 6px; font-size: 14px; background: var(--surface-2); }
+.msg b { font-family: var(--font-piece); font-weight: 800; margin-right: 4px; }
+.msg.ok { background: var(--ok-soft); }
+.msg.ng { background: var(--ng-soft); color: var(--fg); }
+.msg.ng::before { content: "✕ "; color: var(--ng); font-weight: 700; }
+.msg.hint { background: var(--accent-soft); }
+.msg.hint::before { content: "ヒント　"; color: var(--accent); font-weight: 700; }
+.msg.done { background: var(--ok-soft); border: 1px solid var(--ok); }
+.msg.done::before { content: "まとめ　"; color: var(--ok); font-weight: 700; }
+.kifu h4 { margin: 0 0 6px; font-size: 12px; letter-spacing: .14em; color: var(--muted); }
+.kifu ol { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 4px 14px; font-family: var(--font-piece); font-weight: 600; font-variant-numeric: tabular-nums; }
+.kifu li span { color: var(--muted); font-family: var(--font-body); font-size: 11px; margin-right: 3px; }
+.kifu .empty { color: var(--muted); font-size: 13px; font-family: var(--font-body); font-weight: 400; }
+
+@keyframes pulse { 50% { filter: brightness(1.15); } }
+@keyframes shake { 0%,100% { transform: none; } 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+@keyframes land { from { transform: scale(1.12); } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+
+@media (max-width: 1120px) {
+  .app { grid-template-columns: minmax(0, 1fr) 360px; }
+  .nav { grid-column: 1 / -1; position: static; flex-direction: row; overflow-x: auto; gap: 18px; padding-bottom: 4px; }
+  .nav section { flex: none; }
+  .nav ul { flex-direction: row; }
+  .nav button { white-space: nowrap; }
+}
+@media (max-width: 780px) {
+  .app { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .ltitle { font-size: 26px; }
+  .log { max-height: none; }
+  .hp { width: 34px; height: 38px; }
+  .hp .pc { font-size: 20px; }
+}
+</style>
+
+<header class="top">
+  <h1 class="brand">手筋道場</h1>
+  <p class="tag">詰将棋の一歩手前。歩の手筋・駒の手筋・戦法を、盤上で一手ずつ指して覚える。</p>
+</header>
+
+<main class="app">
+  <nav class="nav" id="nav" aria-label="レッスン一覧"></nav>
+
+  <section class="stage" aria-label="将棋盤">
+    <div class="status" id="status"></div>
+    <div class="boardbox">
+      <div class="hand gote" id="handG"></div>
+      <div class="bgrid">
+        <div class="files" aria-hidden="true"><span>9</span><span>8</span><span>7</span><span>6</span><span>5</span><span>4</span><span>3</span><span>2</span><span>1</span></div>
+        <div></div>
+        <div class="wood"><div class="board" id="board" role="grid"></div></div>
+        <div class="ranks" aria-hidden="true"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>七</span><span>八</span><span>九</span></div>
+      </div>
+      <div class="hand sente" id="handS"></div>
+      <div class="promo" id="promo" hidden>
+        <div class="box">
+          <div>成りますか？</div>
+          <div class="row">
+            <button class="btn primary" id="pYes">成る</button>
+            <button class="btn" id="pNo">成らない</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <aside class="note" id="note"></aside>
+</main>
+
+<script>
+(() => {
+'use strict';
+
+/* ---------- レッスンデータ ----------
+   座標は「筋段」。例: "7776" = 7七→7六, "2423+" = 成り, "P*24" = 歩を2四に打つ */
+const LESSONS = [
+  {
+    id: 'tarefu', cat: '歩の手筋', title: '垂れ歩', yomi: 'たれふ',
+    sfen: 'lnsgk1snl/1r4gb1/pppppp2p/6p2/9/9/PPPPPPP1P/1B5R1/LNSGKGSNL b P 1',
+    intro: [
+      '垂れ歩は、相手の駒に取られない場所に歩を打ち、次に成って「と金」を作ることを狙う手筋です。',
+      'コツは「成る一歩手前」に打つこと。敵陣のすぐ外に置いた歩は相手が取りにくく、次の成りを止めるのが大変です。',
+      '局面：2筋の歩を交換して、先手は歩を1枚持っています。2八の飛車も2筋をにらんでいます。'
+    ],
+    steps: [
+      { move: 'P*24', prompt: '持ち駒の歩を、2筋の「成る一歩手前」に打とう。',
+        hint: '2四に歩を打ちます。2四には後手のどの駒も利いていません。',
+        after: 'この歩はどの駒にも取られません。次に▲2三歩成で、と金ができます。',
+        reply: '9394', note: '後手は端歩を突きました。',
+        wrong: { 'P*23': '2三に直接打つのは「叩きの歩」で、すぐ△同金と取られます。今回は相手の駒が利いていない一つ手前に垂らしてみよう。' } },
+      { move: '2423+', prompt: '狙いの一手。歩を進めて成ろう。',
+        hint: '2四の歩を2三へ進めて「成る」を選びます。',
+        after: 'と金が2二の角と3二の金の両方に当たっています。',
+        reply: '3223', note: '後手は△同金と、と金を取りました。',
+        wrong: { '2423': '成らないとただの歩です。ここは成って、と金にしよう。' } },
+      { move: '2823+', prompt: '金が2三に出てきました。飛車で取り返そう。',
+        hint: '2八の飛車で2三の金を取り、成って竜にします。',
+        after: '歩1枚で金を手に入れ、竜まで作れました。これが垂れ歩の威力です。',
+        wrong: { '2823': '成れるときは成って竜にしよう。' } }
+    ],
+    outro: '垂れ歩は「相手の駒が利いていない、成る一歩手前」に打つ。と金は取られても歩1枚の損で済むので、とても効率のよい攻め駒になります。'
+  },
+  {
+    id: 'tsugifu', cat: '歩の手筋', title: '継ぎ歩', yomi: 'つぎふ',
+    sfen: 'lnsgk1snl/1r4gb1/pppppp1pp/6p2/7P1/9/PPPPPPP1P/1B5R1/LNSGKGSNL b 2P 1',
+    intro: [
+      '継ぎ歩は、出てきた相手の歩の頭に、さらに歩を打ち足して（継いで）攻める手筋です。',
+      '「継ぎ歩に垂れ歩」という格言があります。歩で相手の歩を前へ釣り上げ、空いたマスに垂れ歩を打つ連携です。',
+      '局面：先手は2五に歩、持ち歩が2枚。後手の2三の歩は3二の金が守っています。'
+    ],
+    steps: [
+      { move: '2524', prompt: 'まずは2筋の歩を突いて、相手の歩とぶつけよう。',
+        hint: '2五の歩を2四へ進めます。',
+        after: '歩をぶつける「突き捨て」です。',
+        reply: '2324', note: '後手は△同歩と取りました。' },
+      { move: 'P*25', prompt: '相手の歩が2四まで出てきました。その歩の頭に持ち歩を打とう。',
+        hint: '2五に歩を打ちます。これが継ぎ歩です。',
+        after: '継ぎ歩で、2四の歩をもう一度攻めます。',
+        reply: '2425', note: '後手は△同歩。歩がさらに前へ釣り上げられました。',
+        wrong: { '2824': '▲同飛も自然な手ですが、△2三歩と打たれると攻めが止まります。今回は持ち歩で「継ぎ歩」をしてみよう。' } },
+      { move: 'P*24', prompt: '相手の歩が2五まで出て、2四が空きました。仕上げの一手は？',
+        hint: '2四に歩を打ちます（垂れ歩）。',
+        after: '次の▲2三歩成と、▲2五飛で歩を取る手が両方残り、後手は受けきれません。',
+        wrong: { '2825': '▲2五飛も手堅いですが、ここは格言どおり垂れ歩を打ってみよう。',
+                 'P*23': '2三に打つと3二の金に取られます。一つ手前に垂らそう。' } }
+    ],
+    outro: '継ぎ歩で相手の歩を前に釣り出すと、その後ろに垂れ歩を打つスペースが生まれます。持ち歩が2枚以上あるときの代表的な攻め方です。'
+  },
+  {
+    id: 'tataki', cat: '歩の手筋', title: '叩きの歩', yomi: 'たたきのふ',
+    sfen: 'lnsgk2nl/1r3g1b1/ppppp1psp/9/9/9/PPPPP1PPP/1B5R1/LNSGKGS1L b NP 1',
+    intro: [
+      '叩きの歩は、相手の駒のすぐ目の前に歩を打つ手筋です。',
+      '放っておくと歩が成って駒を取られるので、相手は取るしかありません。わざと取らせて、相手の駒を悪い場所へ誘い出します。',
+      '局面：先手の持ち駒は歩と桂。後手の金を誘い出してから、桂の両取りを狙います。'
+    ],
+    steps: [
+      { move: 'P*43', prompt: '4二の金の頭に歩を打って、金を誘い出そう。',
+        hint: '4三に歩を打ちます。',
+        after: '放っておくと▲4二歩成で金を取られるので、後手は対応が必要です。',
+        reply: '4243', note: '後手は△同金。金が4三に上がってきました。',
+        wrong: { 'N*35': 'まだ早い！金が4二にいるうちは両取りになりません。先に歩で金を誘い出そう。' } },
+      { move: 'N*35', prompt: '2三の銀と4三の金、両方に当たる場所に桂を打とう。',
+        hint: '3五に桂を打つと、2三と4三を同時に狙えます。',
+        after: '金と銀の両取り。この形を「ふんどしの桂」と呼びます。',
+        reply: '4344', note: '後手は金を4四に逃げつつ、桂に当ててきました。' },
+      { move: ['3523+', '3523'], prompt: '金には逃げられました。残った駒を取ろう。',
+        hint: '3五の桂で2三の銀を取ります（成っても成らなくてもOK）。',
+        after: '銀を取りました。歩1枚の投資で駒得に成功です。',
+        wrong: { '3543+': '4三にはもう何もいません。銀を取ろう。', '3543': '4三にはもう何もいません。銀を取ろう。' } }
+    ],
+    outro: '叩きの歩は「取らせて誘う」手筋。相手の駒の位置をずらしてから、両取りなどの本命の手を指すのがコツです。'
+  },
+  {
+    id: 'sokofu', cat: '歩の手筋', title: '底歩', yomi: 'そこふ',
+    sfen: 'ln1g5/1ks6/ppppp4/9/9/4P2P1/PPPP1P3/2KSG4/LN3G2+r b P 1',
+    intro: [
+      '底歩は、自陣のいちばん下の段（九段目）に歩を打って守る、受けの手筋です。',
+      '下段の歩は前から攻められにくく、横から来る飛車や竜の利きをしっかり止めます。「底歩に竜の横利きなし」と言われるほどです。',
+      '局面：後手の竜が1九から、横に4九の金を狙っています。歩1枚で守ろう。'
+    ],
+    steps: [
+      { move: 'P*39', prompt: '竜の横の利きを止めるには、どこに歩を打つ？',
+        hint: '3九に歩を打ちます。4九の金がこの歩を守ります。（2筋には歩があるので、2九に打つと二歩です）',
+        after: '竜がこの歩を取っても▲同金と取り返せます。竜の横利きが止まり、金も安全になりました。',
+        wrong: { '4959': '金を逃げるのも一つの手ですが、歩1枚で受ける「底歩」の方が手厚く守れます。',
+                 '4939': '3九に金を寄ると、竜にただで取られてしまいます。' } }
+    ],
+    outro: '底歩は横からの攻めに強く、金と組み合わせると竜でもなかなか崩せません。打つ前に、その筋に自分の歩がないか（二歩）を必ず確認しよう。'
+  },
+  {
+    id: 'wariuchi', cat: '駒の手筋', title: '割り打ちの銀', yomi: 'わりうちのぎん',
+    sfen: 'ln7/1k1g1g3/ppppppp2/9/9/9/PPPPP1PPP/2S1K4/LN1G1G1NL b S 1',
+    intro: [
+      '割り打ちの銀は、横に並んだ2枚の金の間の後ろに銀を打ち、両方を同時に狙う手筋です。',
+      '銀は斜め後ろに動けますが、金は斜め後ろに動けません。だから金はこの銀を取れないのです。',
+      '局面：後手の金が4二と6二に並んでいます。持ち駒の銀を使おう。'
+    ],
+    steps: [
+      { move: 'S*51', prompt: '4二と6二の金を、同時に狙える場所に銀を打とう。',
+        hint: '5一に銀を打ちます。銀の斜め後ろが、ちょうど4二と6二です。',
+        after: 'どちらの金もこの銀を取れません。',
+        reply: '6272', note: '後手は6二の金を7二へ逃がしました。',
+        wrong: { 'S*52': '5二は両側の金の横の利きがあって、すぐ取られてしまいます。金が動けない方向から狙おう。' } },
+      { move: ['5142+', '5142'], prompt: '残った金を取ろう。',
+        hint: '5一の銀で4二の金を取ります（成っても成らなくてもOK）。',
+        after: '銀1枚で金を手に入れました。' }
+    ],
+    outro: '割り打ちの銀は「金の弱点＝斜め後ろ」を突く手筋。金が横に並んだ形を見たら、間の後ろに銀を打てないか考えてみよう。'
+  },
+  {
+    id: 'juji', cat: '駒の手筋', title: '十字飛車', yomi: 'じゅうじびしゃ',
+    sfen: 'lnsg1k1nl/1r3sg2/ppp1ppp1p/3pb4/9/9/PPPPPPP1P/1B5R1/LNSGKGSNL b P 1',
+    intro: [
+      '十字飛車は、飛車の縦と横の利きで、2つの駒を同時に狙う手筋です。',
+      '飛車は縦にも横にもどこまでも進めるので、十字の形で両取りがかかります。',
+      '局面：2筋の歩は交換済み。後手の角が5四に出ていて、2一の桂にも守りがありません。'
+    ],
+    steps: [
+      { move: '2824', prompt: '飛車を動かして、5四の角と2一の桂を同時に狙おう。',
+        hint: '飛車を2四に上がります。横に5四の角、縦に2一の桂が見えます。',
+        after: '横で角、縦で桂を狙う十字飛車です。',
+        reply: '5463', note: '後手は角を6三へ逃がしました。',
+        wrong: { '2822+': '2二に成ると△同金と取られてしまいます。', '2822': '2二に出ると△同金と取られてしまいます。' } },
+      { move: '2421+', prompt: '角には逃げられました。もう一方の駒を取ろう。',
+        hint: '2四の飛車で2一の桂を取り、成って竜にします。',
+        after: '桂を取って、竜もできました。',
+        wrong: { '2421': '成れるときは成って竜にしよう。' } }
+    ],
+    outro: '十字飛車は、飛車が縦横に利く性質を使った両取り。相手の駒が同じ段や同じ筋に浮いていたら、飛車の十字で狙えないか探してみよう。'
+  },
+  {
+    id: 'bougin', cat: '戦法', title: '棒銀', yomi: 'ぼうぎん',
+    sfen: 'lnsgkgsnl/1r5b1/ppppppppp/9/9/9/PPPPPPPPP/1B5R1/LNSGKGSNL b - 1',
+    intro: [
+      '棒銀は、銀を棒のようにまっすぐ前に進め、飛車と協力して2筋を突破する戦法です。わかりやすく、初心者の最初の戦法におすすめです。',
+      '流れは「歩を伸ばす → 銀を3八・2七・2六・1五と進める → 歩をぶつけて銀で取る → 飛車で突破」。',
+      '平手の初期配置から、一手ずつ組み立てていきます。'
+    ],
+    steps: [
+      { move: '2726', prompt: 'まずは飛車先の歩を突こう。', hint: '2七の歩を2六へ。',
+        after: '飛車の前の歩を伸ばしていきます。', reply: '3334' },
+      { move: '2625', prompt: 'さらに歩を伸ばそう。', hint: '2六の歩を2五へ。',
+        after: '次に▲2四歩と突けば、飛車先の歩を交換できます。', reply: '4132', note: '後手は△3二金で2筋を守ります。' },
+      { move: '3938', prompt: 'いよいよ銀の出発。3九の銀を上がろう。', hint: '3九の銀を3八へ。',
+        after: '棒銀の第一歩です。', reply: '8384' },
+      { move: '3827', prompt: '銀を飛車の前方へ進めよう。', hint: '3八の銀を2七へ。',
+        after: '銀が飛車の真上に来ました。', reply: '7162' },
+      { move: '2726', prompt: '銀をさらに前へ。', hint: '2七の銀を2六へ。',
+        after: '銀がぐんぐん進みます。', reply: '5354' },
+      { move: '2615', prompt: '2五には歩がいるので、銀は横の筋から前へ進めよう。', hint: '2六の銀を1五へ。',
+        after: '次は2筋で歩をぶつけ、この銀で2四を狙います。', reply: '6152',
+        wrong: { '2635': '▲3五銀も攻め筋ですが、今回は1五から2四を狙う基本ルートを覚えよう。' } },
+      { move: '2524', prompt: '準備完了。歩をぶつけて仕掛けよう！', hint: '2五の歩を2四へ突きます。',
+        after: '仕掛けの一手です。', reply: '2324', note: '後手は△同歩と取りました。' },
+      { move: '1524', prompt: '銀で歩を取り返そう。', hint: '1五の銀で2四の歩を取ります。',
+        after: '銀が2四まで進出しました。', reply: 'P*23', note: '後手は△2三歩と打って、銀を止めにきました。' },
+      { move: ['2423', '2423+'], prompt: '銀を捨てる覚悟で、2三の歩を取ろう。', hint: '2四の銀で2三の歩を取ります（成っても成らなくてもOK）。',
+        after: '飛車の後押しがあるので、この銀は取られても大丈夫です。', reply: '3223', note: '後手は△同金と取りました。' },
+      { move: '2823+', prompt: '飛車で突破しよう！', hint: '2八の飛車で2三の金を取り、成って竜にします。',
+        after: '銀と交換で金を取り、竜を作って敵陣を突破しました。棒銀成功です！',
+        wrong: { '2823': '成れるときは成って竜にしよう。' } }
+    ],
+    outro: '棒銀は「歩・銀・飛車」の3枚で2筋の1点を集中攻撃する戦法。攻めの駒の数が守りの駒の数を上回れば突破できます。実戦では相手も△3三銀や△1四歩で受けてくるので、いろいろな形で試してみよう。'
+  }
+];
+
+/* ---------- 将棋のルール ---------- */
+const RK = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
+const FW = ['', '１', '２', '３', '４', '５', '６', '７', '８', '９'];
+const NAME = { P: '歩', L: '香', N: '桂', S: '銀', G: '金', B: '角', R: '飛', K: '玉' };
+const PNAME = { P: 'と', L: '成香', N: '成桂', S: '成銀', B: '馬', R: '龍' };
+const PGLYPH = { P: 'と', L: '杏', N: '圭', S: '全', B: '馬', R: '龍' };
+const PROMOTABLE = 'PLNSBR';
+const HAND_ORDER = ['R', 'B', 'G', 'S', 'N', 'L', 'P'];
+const STEP = {
+  K: [[0,-1],[1,-1],[-1,-1],[1,0],[-1,0],[0,1],[1,1],[-1,1]],
+  G: [[0,-1],[1,-1],[-1,-1],[1,0],[-1,0],[0,1]],
+  S: [[0,-1],[1,-1],[-1,-1],[1,1],[-1,1]],
+  N: [[1,-2],[-1,-2]],
+  P: [[0,-1]]
+};
+const ORTH = [[0,1],[0,-1],[1,0],[-1,0]];
+const DIAG = [[1,1],[1,-1],[-1,1],[-1,-1]];
+
+function emptyBoard() { return Array.from({ length: 10 }, () => Array(10).fill(null)); }
+function parseSfen(sfen) {
+  const [b, , hand] = sfen.split(' ');
+  const board = emptyBoard();
+  b.split('/').forEach((row, ri) => {
+    let c = 0, pro = false;
+    for (const ch of row) {
+      if (/\d/.test(ch)) { c += +ch; continue; }
+      if (ch === '+') { pro = true; continue; }
+      board[9 - c][ri + 1] = { t: ch.toUpperCase(), o: ch === ch.toUpperCase() ? 0 : 1, pr: pro };
+      pro = false; c++;
+    }
+  });
+  const hands = [{}, {}];
+  if (hand && hand !== '-') {
+    let n = '';
+    for (const ch of hand) {
+      if (/\d/.test(ch)) { n += ch; continue; }
+      const o = ch === ch.toUpperCase() ? 0 : 1, t = ch.toUpperCase();
+      hands[o][t] = (hands[o][t] || 0) + (n ? +n : 1); n = '';
+    }
+  }
+  return { board, hands };
+}
+const inb = (f, r) => f >= 1 && f <= 9 && r >= 1 && r <= 9;
+function vecs(p) {
+  let steps = [], slides = [];
+  if (p.pr && 'PLNS'.includes(p.t)) steps = STEP.G;
+  else if (p.t === 'B') { slides = DIAG; if (p.pr) steps = ORTH; }
+  else if (p.t === 'R') { slides = ORTH; if (p.pr) steps = DIAG; }
+  else if (p.t === 'L') slides = [[0, -1]];
+  else steps = STEP[p.t];
+  const s = p.o === 0 ? 1 : -1;
+  return { steps: steps.map(([a, b]) => [a * s, b * s]), slides: slides.map(([a, b]) => [a * s, b * s]) };
+}
+function targets(pos, f, r) {
+  const p = pos.board[f][r], out = [], { steps, slides } = vecs(p);
+  for (const [df, dr] of steps) {
+    const x = f + df, y = r + dr;
+    if (!inb(x, y)) continue;
+    const q = pos.board[x][y];
+    if (!q || q.o !== p.o) out.push([x, y]);
+  }
+  for (const [df, dr] of slides) {
+    let x = f + df, y = r + dr;
+    while (inb(x, y)) {
+      const q = pos.board[x][y];
+      if (!q) out.push([x, y]);
+      else { if (q.o !== p.o) out.push([x, y]); break; }
+      x += df; y += dr;
+    }
+  }
+  return out;
+}
+const inZone = (o, r) => (o === 0 ? r <= 3 : r >= 7);
+const depth = (o, r) => (o === 0 ? r : 10 - r); // 1 = 相手側の一番奥
+function promoOption(p, fr, tr) {
+  if (p.pr || !PROMOTABLE.includes(p.t)) return 'none';
+  if (!inZone(p.o, fr) && !inZone(p.o, tr)) return 'none';
+  const d = depth(p.o, tr);
+  if ((p.t === 'P' || p.t === 'L') && d === 1) return 'forced';
+  if (p.t === 'N' && d <= 2) return 'forced';
+  return 'optional';
+}
+function hasPawn(pos, o, f) {
+  for (let r = 1; r <= 9; r++) { const q = pos.board[f][r]; if (q && q.o === o && q.t === 'P' && !q.pr) return true; }
+  return false;
+}
+function deadDrop(o, t, r) {
+  const d = depth(o, r);
+  return ((t === 'P' || t === 'L') && d === 1) || (t === 'N' && d <= 2);
+}
+function dropTargets(pos, o, t) {
+  const out = [];
+  for (let f = 1; f <= 9; f++) for (let r = 1; r <= 9; r++) {
+    if (pos.board[f][r] || deadDrop(o, t, r)) continue;
+    if (t === 'P' && hasPawn(pos, o, f)) continue;
+    out.push([f, r]);
+  }
+  return out;
+}
+function parseMove(s) {
+  if (s[1] === '*') return { drop: s[0], to: [+s[2], +s[3]] };
+  return { from: [+s[0], +s[1]], to: [+s[2], +s[3]], promote: s[4] === '+' };
+}
+function moveKey(m) {
+  return m.drop ? `${m.drop}*${m.to[0]}${m.to[1]}` : `${m.from[0]}${m.from[1]}${m.to[0]}${m.to[1]}${m.promote ? '+' : ''}`;
+}
+function notate(pos, m, o, prevTo) {
+  const mark = o === 0 ? '▲' : '△';
+  const [f, r] = m.to;
+  const sq = prevTo && prevTo[0] === f && prevTo[1] === r ? '同' : FW[f] + RK[r];
+  if (m.drop) return mark + sq + NAME[m.drop] + '打';
+  const p = pos.board[m.from[0]][m.from[1]];
+  const name = p.pr ? PNAME[p.t] : (p.t === 'K' && p.o === 1 ? '王' : NAME[p.t]);
+  let suf = '';
+  if (m.promote) suf = '成';
+  else if (promoOption(p, m.from[1], r) === 'optional') suf = '不成';
+  return mark + sq + name + suf;
+}
+function applyMove(pos, m, o) {
+  const b = pos.board;
+  if (m.drop) { b[m.to[0]][m.to[1]] = { t: m.drop, o, pr: false }; pos.hands[o][m.drop]--; return; }
+  const p = b[m.from[0]][m.from[1]], cap = b[m.to[0]][m.to[1]];
+  if (cap) pos.hands[o][cap.t] = (pos.hands[o][cap.t] || 0) + 1;
+  b[m.from[0]][m.from[1]] = null;
+  b[m.to[0]][m.to[1]] = { t: p.t, o: p.o, pr: p.pr || !!m.promote };
+}
+
+/* ---------- 進捗 ---------- */
+const STORE = 'tesuji-dojo-done';
+let doneSet = new Set();
+try { doneSet = new Set(JSON.parse(localStorage.getItem(STORE) || '[]')); } catch (e) {}
+function markDone(id) { doneSet.add(id); try { localStorage.setItem(STORE, JSON.stringify([...doneSet])); } catch (e) {} }
+
+/* ---------- 状態 ---------- */
+const S = { li: 0, si: 0, pos: null, sel: null, last: null, kifu: [], log: [], busy: false, done: false, hint: false, flash: null, pending: null, moved: false };
+const $ = id => document.getElementById(id);
+const L = () => LESSONS[S.li];
+
+function loadLesson(i) {
+  S.li = i; S.si = 0; S.pos = parseSfen(L().sfen); S.sel = null; S.last = null;
+  S.kifu = []; S.log = []; S.busy = false; S.done = false; S.hint = false; S.flash = null; S.pending = null;
+  $('promo').hidden = true;
+  try { localStorage.setItem(STORE + '-last', L().id); } catch (e) {}
+  renderNav(); render();
+}
+function addLog(kind, html) { S.log.push({ kind, html }); }
+
+function tryMove(m) {
+  const step = L().steps[S.si];
+  const key = moveKey(m);
+  S.sel = null;
+  if (![].concat(step.move).includes(key)) {
+    addLog('ng', (step.wrong && step.wrong[key]) || 'その手ではありません。もう一度考えてみよう。困ったら「ヒント」を押してね。');
+    S.flash = m.to; render();
+    setTimeout(() => { S.flash = null; render(); }, 450);
+    return;
+  }
+  const n = notate(S.pos, m, 0, S.last && S.last.to);
+  applyMove(S.pos, m, 0);
+  S.kifu.push(n); S.last = m; S.hint = false; S.moved = true;
+  addLog('ok', `<b>${n}</b>${step.after}`);
+  if (step.reply) {
+    S.busy = true; render();
+    setTimeout(() => {
+      const rm = parseMove(step.reply);
+      const rn = notate(S.pos, rm, 1, S.last.to);
+      applyMove(S.pos, rm, 1);
+      S.kifu.push(rn); S.last = rm; S.moved = true;
+      addLog('opp', `<b>${rn}</b>${step.note || ''}`);
+      S.busy = false; advance();
+    }, 750);
+  } else advance();
+}
+function advance() {
+  S.si++;
+  if (S.si >= L().steps.length) { S.done = true; addLog('done', L().outro); markDone(L().id); renderNav(); }
+  render();
+}
+function showHint() {
+  if (S.done || S.busy) return;
+  S.hint = true; addLog('hint', L().steps[S.si].hint); render();
+}
+
+function onCell(f, r) {
+  if (S.busy || S.done || S.pending) return;
+  const p = S.pos.board[f][r];
+  if (S.sel && S.sel.hand) {
+    const t = S.sel.hand;
+    if (dropTargets(S.pos, 0, t).some(([x, y]) => x === f && y === r)) { tryMove({ drop: t, to: [f, r] }); return; }
+    if (!p && t === 'P' && hasPawn(S.pos, 0, f)) { addLog('ng', `二歩（にふ）です。${FW[f]}筋にはもう自分の歩があるので、そこには打てません。`); S.sel = null; render(); return; }
+    if (!p && deadDrop(0, t, r)) { addLog('ng', 'そこに打つと、その駒は二度と動けません（行き所のない駒）。反則です。'); S.sel = null; render(); return; }
+  } else if (S.sel) {
+    const [sf, sr] = S.sel.sq;
+    if (sf === f && sr === r) { S.sel = null; render(); return; }
+    if (targets(S.pos, sf, sr).some(([x, y]) => x === f && y === r)) {
+      const opt = promoOption(S.pos.board[sf][sr], sr, r);
+      const m = { from: [sf, sr], to: [f, r], promote: opt === 'forced' };
+      if (opt === 'optional') { S.pending = m; render(); $('promo').hidden = false; $('pYes').focus(); return; }
+      tryMove(m); return;
+    }
+  }
+  S.sel = p && p.o === 0 ? { sq: [f, r] } : null;
+  render();
+}
+function onHand(t) {
+  if (S.busy || S.done || S.pending) return;
+  S.sel = S.sel && S.sel.hand === t ? null : { hand: t };
+  render();
+}
+function resolvePromo(yes) {
+  const m = S.pending; S.pending = null; $('promo').hidden = true;
+  if (!m) return;
+  m.promote = yes; tryMove(m);
+}
+
+/* ---------- 描画 ---------- */
+function pieceHTML(p, extra = '') {
+  const glyph = p.pr ? PGLYPH[p.t] : (p.t === 'K' ? (p.o === 1 ? '王' : '玉') : NAME[p.t]);
+  const cls = ['pc', p.o === 1 ? 'g' : '', p.pr ? 'pro' : '', extra].filter(Boolean).join(' ');
+  return `<span class="${cls}"><span>${glyph}</span></span>`;
+}
+function renderNav() {
+  const cats = [...new Set(LESSONS.map(l => l.cat))];
+  $('nav').innerHTML = cats.map(c => `
+    <section><h3>${c}</h3><ul>${LESSONS.map((l, i) => l.cat !== c ? '' : `
+      <li><button data-li="${i}" aria-current="${i === S.li}">
+        <span>${l.title}<span class="ruby">${l.yomi}</span></span>
+        ${doneSet.has(l.id) ? '<span class="chk">済</span>' : ''}
+      </button></li>`).join('')}</ul></section>`).join('');
+}
+function hintMove() {
+  if (!S.hint || S.done) return null;
+  return parseMove([].concat(L().steps[S.si].move)[0]);
+}
+function render() {
+  const pos = S.pos, hm = hintMove();
+  let tg = [];
+  if (S.sel && S.sel.hand) tg = dropTargets(pos, 0, S.sel.hand);
+  else if (S.sel) tg = targets(pos, S.sel.sq[0], S.sel.sq[1]);
+  const isIn = (arr, f, r) => arr.some(([x, y]) => x === f && y === r);
+  const eq = (a, f, r) => a && a[0] === f && a[1] === r;
+
+  let html = '';
+  for (let r = 1; r <= 9; r++) for (let c = 0; c < 9; c++) {
+    const f = 9 - c, p = pos.board[f][r], cls = ['cell'];
+    if ((f === 7 || f === 4) && (r === 3 || r === 6)) cls.push('star');
+    if (S.last && eq(S.last.to, f, r)) { cls.push('last'); if (S.moved) cls.push('moved'); }
+    else if (S.last && S.last.from && eq(S.last.from, f, r)) cls.push('lastfrom');
+    if (S.sel && S.sel.sq && eq(S.sel.sq, f, r)) cls.push('sel');
+    if (isIn(tg, f, r)) { cls.push('tg'); if (p) cls.push('cap'); }
+    if (hm && (eq(hm.to, f, r) || (hm.from && eq(hm.from, f, r)))) cls.push('hint');
+    if (S.flash && eq(S.flash, f, r)) cls.push('flash');
+    const label = `${FW[f]}${RK[r]}` + (p ? ` ${p.o === 0 ? '先手' : '後手'}の${p.pr ? PNAME[p.t] : NAME[p.t]}` : '');
+    html += `<button class="${cls.join(' ')}" data-f="${f}" data-r="${r}" aria-label="${label}">${p ? pieceHTML(p, p.pr && 'LNS'.includes(p.t) ? 'small' : '') : ''}</button>`;
+  }
+  $('board').innerHTML = html;
+  S.moved = false;
+
+  const handHTML = (o) => {
+    const h = pos.hands[o];
+    const items = HAND_ORDER.filter(t => h[t] > 0).map(t => {
+      const cls = ['hp'];
+      if (o === 0 && S.sel && S.sel.hand === t) cls.push('sel');
+      if (o === 0 && hm && hm.drop === t) cls.push('hint');
+      return `<button class="${cls.join(' ')}" ${o === 0 ? `data-hand="${t}"` : 'tabindex="-1"'} aria-label="${o === 0 ? '先手' : '後手'}の持ち駒 ${NAME[t]} ${h[t]}枚">${pieceHTML({ t, o, pr: false })}${h[t] > 1 ? `<span class="cnt">${h[t]}</span>` : ''}</button>`;
+    }).join('');
+    return `<span class="who">${o === 0 ? '▲先手（あなた）の持ち駒' : '△後手の持ち駒'}</span>${items || '<span class="none">なし</span>'}`;
+  };
+  $('handS').innerHTML = handHTML(0);
+  $('handG').innerHTML = handHTML(1);
+
+  $('status').innerHTML = S.done ? '<span class="pill clear">クリア！</span>'
+    : S.busy ? '<span class="pill wait">後手が考え中…</span>'
+    : '<span class="pill">あなたの番（▲先手）</span>';
+
+  renderNote();
+}
+function renderNote() {
+  const l = L(), n = l.steps.length;
+  const dots = l.steps.map((_, i) => `<i class="${i < S.si ? 'on' : i === S.si && !S.done ? 'cur' : ''}"></i>`).join('');
+  const prompt = S.done ? 'レッスン完了！ 次のレッスンに進むか、もう一度並べて復習しよう。' : l.steps[S.si].prompt;
+  const next = S.li + 1 < LESSONS.length;
+  $('note').innerHTML = `
+    <div>
+      <p class="eyebrow">${l.cat}</p>
+      <h2 class="ltitle">${l.title}<small>${l.yomi}</small></h2>
+    </div>
+    <div class="intro">${l.intro.map(p => `<p>${p}</p>`).join('')}</div>
+    <div class="task ${S.done ? 'clear' : ''}">
+      <div class="stephead"><span>${S.done ? `全${n}手 完了` : `${S.si + 1}手目 / 全${n}手`}</span><span class="dots">${dots}</span></div>
+      <p class="prompt">${prompt}</p>
+      <div class="actions">
+        <button class="btn" id="bHint" ${S.done || S.busy ? 'disabled' : ''}>ヒント</button>
+        <button class="btn" id="bReset">最初から</button>
+        ${next ? `<button class="btn ${S.done ? 'primary' : ''}" id="bNext">次のレッスン →</button>` : ''}
+      </div>
+    </div>
+    <div class="log" id="log" aria-live="polite">${S.log.map(m => `<div class="msg ${m.kind}">${m.html}</div>`).join('')}</div>
+    <div class="kifu"><h4>棋譜</h4><ol>${S.kifu.length ? S.kifu.map((k, i) => `<li><span>${i + 1}</span>${k}</li>`).join('') : '<li class="empty">盤上の駒をタップして指してみよう。持ち駒はタップしてから打つマスを選びます。</li>'}</ol></div>`;
+  const log = $('log'); log.scrollTop = log.scrollHeight;
+}
+
+/* ---------- イベント ---------- */
+$('board').addEventListener('click', e => { const b = e.target.closest('.cell'); if (b) onCell(+b.dataset.f, +b.dataset.r); });
+$('handS').addEventListener('click', e => { const b = e.target.closest('[data-hand]'); if (b) onHand(b.dataset.hand); });
+$('nav').addEventListener('click', e => { const b = e.target.closest('[data-li]'); if (b) loadLesson(+b.dataset.li); });
+$('note').addEventListener('click', e => {
+  if (e.target.id === 'bHint') showHint();
+  else if (e.target.id === 'bReset') loadLesson(S.li);
+  else if (e.target.id === 'bNext') { loadLesson(S.li + 1); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+});
+$('pYes').addEventListener('click', () => resolvePromo(true));
+$('pNo').addEventListener('click', () => resolvePromo(false));
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { if (S.pending) { S.pending = null; $('promo').hidden = true; } S.sel = null; render(); }
+});
+
+let start = 0;
+try { const id = localStorage.getItem(STORE + '-last'); const i = LESSONS.findIndex(l => l.id === id); if (i >= 0) start = i; } catch (e) {}
+loadLesson(start);
+
+/* 開発用: 全レッスンの正解手順が合法手として指せるか検証 */
+window.__verifyLessons = () => LESSONS.map(l => {
+  const pos = parseSfen(l.sfen), errs = [];
+  const legal = (m, o) => {
+    if (m.drop) return (pos.hands[o][m.drop] || 0) > 0 && dropTargets(pos, o, m.drop).some(([x, y]) => x === m.to[0] && y === m.to[1]);
+    const p = pos.board[m.from[0]][m.from[1]];
+    if (!p || p.o !== o) return false;
+    if (!targets(pos, ...m.from).some(([x, y]) => x === m.to[0] && y === m.to[1])) return false;
+    const opt = promoOption(p, m.from[1], m.to[1]);
+    return m.promote ? opt !== 'none' : opt !== 'forced';
+  };
+  l.steps.forEach((s, i) => {
+    for (const k of [].concat(s.move)) if (!legal(parseMove(k), 0)) errs.push(`step${i + 1} ${k}`);
+    applyMove(pos, parseMove([].concat(s.move)[0]), 0);
+    if (s.reply) { const rm = parseMove(s.reply); if (!legal(rm, 1)) errs.push(`reply${i + 1} ${s.reply}`); applyMove(pos, rm, 1); }
+  });
+  return `${l.title}: ${errs.length ? errs.join(', ') : 'OK'}`;
+});
+})();
+</script>
+
+</body>
+</html>
