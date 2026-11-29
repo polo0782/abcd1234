@@ -561,6 +561,70 @@ const LESSONS = [
     ]
   },
   {
+    "id": "ginbasami",
+    "cat": "歩の手筋",
+    "title": "銀ばさみ",
+    "yomi": "ぎんばさみ",
+    "intro": [
+      "銀ばさみは、前に出てきた相手の銀を、歩で動けなくして取る手筋です。",
+      "銀は真後ろに下がれません。斜め後ろのマスが相手自身の歩でふさがっていると、前と斜め前を押さえるだけで銀は逃げられなくなります。"
+    ],
+    "outro": "銀の逃げ道（前・斜め前・斜め後ろ）を一つずつ確かめよう。斜め後ろが相手の歩でふさがっている銀は、銀ばさみのチャンスです。",
+    "guard": "受ける側は、両側の歩を突いた間に銀を出さないこと。斜め後ろの退路がなくなり、歩で取られやすくなります。",
+    "problems": [
+      {
+        "sfen": "ln1gkgsnl/1r5b1/ppp1p1ppp/3p1p3/4s4/9/PPPP1PPPP/1BK1R4/LNSG1GSNL b P 1",
+        "desc": "局面：中飛車の形。後手の銀が5五に出てきました。銀の斜め後ろ（4四と6四）には、後手自身の歩がいます。",
+        "steps": [
+          {
+            "move": "P*56",
+            "prompt": "5五の銀の頭に歩を打って、銀を動けなくしよう。",
+            "hint": "5六に歩を打ちます。5八の飛車が歩を守り、4六と6六は先手の歩が押さえています。",
+            "after": "銀ばさみです。銀はどこに動いても取られます。",
+            "reply": "4445",
+            "note": "後手は△4五歩と突いて、銀の逃げ道を作ろうとしました。でも間に合いません。",
+            "chk": {
+              "trapped": [
+                "55"
+              ]
+            }
+          },
+          {
+            "move": "5655",
+            "prompt": "銀を取ろう。",
+            "hint": "5六の歩で5五の銀を取ります。",
+            "after": "歩1枚で銀を取りました。"
+          }
+        ]
+      },
+      {
+        "sfen": "ln1gkgsnl/1r5b1/p1p1ppppp/1p1p5/2s6/9/PPSPPPPPP/1BG4R1/LN1GKGSNL b P 1",
+        "desc": "局面：後手の銀が7五に出てきました。銀の斜め後ろ（6四と8四）には、後手自身の歩がいます。",
+        "steps": [
+          {
+            "move": "P*76",
+            "prompt": "7五の銀の頭に歩を打って、銀を動けなくしよう。",
+            "hint": "7六に歩を打ちます。7七の銀が歩を守り、6六と8六は先手の歩が押さえています。",
+            "after": "銀ばさみです。銀はどこに動いても取られます。",
+            "reply": "6465",
+            "note": "後手は△6五歩と突いて、銀の逃げ道を作ろうとしました。",
+            "chk": {
+              "trapped": [
+                "75"
+              ]
+            }
+          },
+          {
+            "move": "7675",
+            "prompt": "銀を取ろう。",
+            "hint": "7六の歩で7五の銀を取ります。",
+            "after": "歩1枚で銀を取りました。"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "wariuchi",
     "cat": "駒の手筋",
     "title": "割り打ちの銀",
@@ -1165,6 +1229,51 @@ const LESSONS = [
               "P*49": "4九の歩は、竜にただで取られてしまいます。金の真下に打とう。",
               "P*59": "5九の歩は5八の金が守っていますが、竜が4九まで入ってきます。玉に近い金の真下で止めよう。"
             }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hayanige",
+    "cat": "受けの手筋",
+    "title": "玉の早逃げ",
+    "yomi": "ぎょくのはやにげ",
+    "intro": [
+      "「玉の早逃げ八手の得」という格言があります。攻められそうな場所から、先に玉を安全な方へ逃がしておく受け方です。",
+      "詰めろをかけられたとき、駒を足して守るより、玉が1マス逃げるだけで詰まなくなることがよくあります。"
+    ],
+    "outro": "詰めろをかけられたら「玉を1マス動かしたら詰まないか」も考えよう。早めに逃げておけば、相手の攻めは空振りになります。",
+    "problems": [
+      {
+        "sfen": "2sgkgs2/9/3ppp3/9/9/1PPP+r4/P1SG5/1KGg5/LN7 b ss 1",
+        "first": "5667",
+        "firstNote": "後手の竜が6七の金を取りました。次に△7八龍で詰む、詰めろです！",
+        "desc": "局面：先手は矢倉囲い（玉8八）。後手の竜と金が迫っています。",
+        "steps": [
+          {
+            "kind": "defend",
+            "kingOnly": true,
+            "move": "8898",
+            "prompt": "玉を逃がして、詰めろを受けよう。",
+            "hint": "玉を9八（または8七）に逃げます。竜が7八に来ても王手になりません。",
+            "after": "早逃げで詰めろを外しました！"
+          }
+        ]
+      },
+      {
+        "sfen": "2sgkgs2/9/3ppp3/9/9/1PPP5/P1SG5/1KG+r5/LN7 b sp 1",
+        "first": "S*69",
+        "firstNote": "後手が6九に銀を打ってきました。次に△7八龍で詰む、詰めろです！",
+        "desc": "局面：先手は矢倉囲い（玉8八）。後手の竜が6八まで入っています。",
+        "steps": [
+          {
+            "kind": "defend",
+            "kingOnly": true,
+            "move": "8898",
+            "prompt": "玉を逃がして、詰めろを受けよう。",
+            "hint": "玉を9八（または8七）に逃げます。",
+            "after": "早逃げで詰めろを外しました！"
           }
         ]
       }
@@ -2049,6 +2158,8 @@ function judge(step, m) {
   }
   if (step.kind === 'mate') return { ok: false, msg: wrong || (inCheck(q, 1) ? '王手ですが、詰んでいません。玉の逃げ道が残っています。' : '王手になっていません。詰ます手を探そう。') };
   if (step.kind === 'defend') {
+    const pc = m.from && S.pos.board[m.from[0]][m.from[1]];
+    if (step.kingOnly && (!pc || pc.t !== 'K')) return { ok: false, msg: wrong || '今回は玉を逃げて受ける「早逃げ」を考えよう。' };
     const mm = mateIn1(q, 1);
     if (!mm) return { ok: true };
     return { ok: false, msg: `それだと${notate(q, mm, 1, m.to)}で詰まされてしまいます。` };
@@ -2291,11 +2402,17 @@ window.__verifyLessons = () => {
       if (s.kind === 'tsumero' && !isTsumero(pos, mv)) errs.push(`step${i + 1} 詰めろでない`);
       if (s.kind === 'mate' && !isMate(after(pos, mv, 0), 1)) errs.push(`step${i + 1} 詰みでない`);
       if (s.kind === 'defend' && (!mateIn1(pos, 1) || mateIn1(after(pos, mv, 0), 1))) errs.push(`step${i + 1} 受けになっていない`);
+      if (s.kingOnly && (!mv.from || pos.board[mv.from[0]][mv.from[1]].t !== 'K')) errs.push(`step${i + 1} 玉の手でない`);
       applyMove(pos, mv, 0);
       const sq = ([f, r]) => `${f}${r}`;
       if (s.chk) {
         for (const q of s.chk.safe || []) if (attacked(pos, +q[0], +q[1], 1)) errs.push(`step${i + 1} ${q}が取られる`);
         for (const q of s.chk.hits || []) if (!targets(pos, ...mv.to).some(t => sq(t) === q)) errs.push(`step${i + 1} ${q}に利いていない`);
+        for (const q of s.chk.trapped || []) {
+          const guarded = ([f, r]) => { const keep = pos.board[f][r]; if (keep) pos.board[f][r] = { t: 'P', o: 1, pr: false }; const g = attacked(pos, f, r, 0); pos.board[f][r] = keep; return g; };
+          const free = targets(pos, +q[0], +q[1]).filter(t => !guarded(t));
+          if (free.length) errs.push(`step${i + 1} ${q}の駒が${free.map(sq).join(',')}に逃げられる`);
+        }
       }
       if (s.reply) { const rm = parseMove(s.reply); if (!legal(rm, 1)) errs.push(`reply${i + 1} ${s.reply} 不正`); applyMove(pos, rm, 1); }
     });
