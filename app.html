@@ -120,6 +120,8 @@ button { font: inherit; color: inherit; }
 .pbtn.cur { background: var(--accent); border-color: var(--accent); color: var(--bg); font-weight: 700; }
 .btn.toggle[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); font-weight: 700; }
 .desc { margin: 0; font-size: 14px; color: var(--muted); }
+.desc.note { font-size: 12px; }
+.btn:disabled.toggle { opacity: .4; }
 .dots { display: flex; gap: 4px; flex-wrap: wrap; }
 .dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--line); display: block; }
 .dots i.on { background: var(--ok); }
@@ -2548,6 +2550,12 @@ function flipProblem(p) {
   });
   return { ...p, flip: true, first: flipMove(p.first), firstNote: flipText(p.firstNote), desc: flipText(p.desc), steps: p.steps.map(step) };
 }
+// 盤上に成っていない飛車・角があると、反転で飛車と角の位置が実戦ではありえない形になるので反転しない
+function canFlip(p) {
+  const b = parseSfen(p.sfen).board;
+  for (let f = 1; f <= 9; f++) for (let r = 1; r <= 9; r++) { const q = b[f][r]; if (q && !q.pr && (q.t === 'R' || q.t === 'B')) return false; }
+  return true;
+}
 function loadPos(p) {
   const pos = parseSfen(p.sfen);
   if (p.flip) { const b = emptyBoard(); for (let f = 1; f <= 9; f++) for (let r = 1; r <= 9; r++) b[10 - f][r] = pos.board[f][r]; pos.board = b; }
@@ -2564,7 +2572,7 @@ const T = t => (S.flip ? flipText(t) : t);
 
 function loadLesson(i, pi = 0) {
   S.li = i; S.pi = pi;
-  S.prob = S.flip ? flipProblem(L().problems[pi]) : L().problems[pi];
+  S.prob = S.flip && canFlip(L().problems[pi]) ? flipProblem(L().problems[pi]) : L().problems[pi];
   S.si = 0; S.pos = loadPos(P()); S.sel = null; S.last = null;
   S.kifu = []; S.log = []; S.busy = false; S.done = false; S.hint = false; S.flash = null; S.pending = null;
   $('promo').hidden = true;
@@ -2780,9 +2788,10 @@ function renderNote() {
     <div class="intro">${l.intro.map(t => `<p>${T(t)}</p>`).join('')}</div>
     <div class="probbar">
       <span class="plabel">問題</span><div class="ptabs">${tabs}</div>
-      <button class="btn toggle" id="bFlip" aria-pressed="${S.flip}">左右反転</button>
+      <button class="btn toggle" id="bFlip" aria-pressed="${S.flip}" ${canFlip(l.problems[S.pi]) ? '' : 'disabled title="飛車・角の位置が変わってしまうため、この問題は反転できません"'}>左右反転</button>
     </div>
     ${p.desc ? `<p class="desc">${p.desc}</p>` : ''}
+    ${!canFlip(l.problems[S.pi]) ? '<p class="desc note">この問題は飛車・角の位置が変わってしまうため、左右反転できません。</p>' : ''}
     <div class="task ${S.done ? 'clear' : ''}">
       <div class="stephead"><span>${S.done ? `全${n}手 完了` : `${S.si + 1}手目 / 全${n}手`}</span><span class="dots">${dots}</span></div>
       <p class="prompt">${prompt}</p>
@@ -2828,7 +2837,7 @@ loadLesson(...start);
 window.__dev = { notate, kingSq, isLegal, LESSONS, parseSfen, loadPos, flipProblem, applyMove, parseMove, moveKey, legalMoves, isTsumero, mateIn1, after, inCheck, isMate, attacked, targets };
 window.__verifyLessons = () => {
   const out = [];
-  LESSONS.forEach(l => l.problems.forEach((p0, pi) => [false, true].forEach(fl => {
+  LESSONS.forEach(l => l.problems.forEach((p0, pi) => (canFlip(p0) ? [false, true] : [false]).forEach(fl => {
     const p = fl ? flipProblem(p0) : p0, pos = loadPos(p), errs = [];
     const legal = (m, o) => {
       if (m.drop) return (pos.hands[o][m.drop] || 0) > 0 && dropTargets(pos, o, m.drop).some(([x, y]) => x === m.to[0] && y === m.to[1]) && isLegal(pos, m, o);
@@ -2864,7 +2873,7 @@ window.__verifyLessons = () => {
     });
     if (errs.length) out.push(`${l.title} 問${pi + 1}${fl ? '(反転)' : ''}: ${errs.join(', ')}`);
   })));
-  return { problems: LESSONS.reduce((a, l) => a + l.problems.length, 0), errors: out };
+  return { problems: LESSONS.reduce((a, l) => a + l.problems.length, 0), flippable: LESSONS.reduce((a, l) => a + l.problems.filter(canFlip).length, 0), errors: out };
 };
 })();
 </script>
